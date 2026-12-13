@@ -1,0 +1,131 @@
+import { useEffect, useState, type FormEvent } from 'react';
+import { LogOut, Shield } from 'lucide-react';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import type { RoomSettings } from '@truthloop/shared';
+import { Alert, Avatar, Back } from '../components/ui';
+import { api, ApiError } from '../lib/api';
+import { useAuth } from '../lib/auth';
+import { rememberRoom } from '../lib/useRoom';
+
+export function Home() {
+  const { me, logout } = useAuth();
+  const denied = (useLocation().state as { denied?: boolean } | null)?.denied;
+  const [rooms, setRooms] = useState<{ id: string; name: string; code: string; players: number }[]>([]);
+  useEffect(() => { api<{ rooms: typeof rooms }>('/rooms').then((r) => setRooms(r.rooms), () => {}); }, []);
+  return (
+    <>
+      <header className="safe-t flex min-h-16 items-center gap-3 border-b border-s3 px-4">
+        <span className="font-display flex-1 text-lg font-bold tracking-wide">TRUTHLOOP</span>
+        {me!.role === 'admin' && <Link to="/admin" className="btn-ghost" aria-label="Admin"><Shield size={20} /></Link>}
+        <Link to="/settings" aria-label="Profile and settings" className="rounded-full"><Avatar name={me!.displayName} color={me!.color} size={44} /></Link>
+        <button className="btn-secondary w-11 px-0" aria-label="Log out" onClick={() => void logout()}><LogOut size={20} /></button>
+      </header>
+      <main className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-8">
+        {denied && <Alert tone="warn">That page is for admins.</Alert>}
+        <div>
+          <h1 className="text-3xl sm:text-4xl">Ready when your friends are, {me!.displayName}.</h1>
+          <p className="mt-2 text-txt2">Start a private room or enter a code someone sent you.</p>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <section className="card flex flex-col gap-3 border-accent/40"><h2 className="text-xl">Create a private room</h2><p className="flex-1 text-txt2">Choose the size, comfort level and length. You’ll be the host.</p><Link to="/game/create" className="btn-primary">Create room</Link></section>
+          <section className="card flex flex-col gap-3"><h2 className="text-xl">Join with a code</h2><p className="flex-1 text-txt2">Six characters, from your host’s invite.</p><Link to="/join" className="btn-secondary min-h-12">Enter code</Link></section>
+        </div>
+        {rooms.length > 0 && (
+          <section>
+            <h2 className="mb-2 text-base text-txt3">Your open rooms</h2>
+            {rooms.map((r) => (
+              <div key={r.id} className="flex items-center gap-3 border-t border-s3 py-3">
+                <div className="min-w-0 flex-1"><div className="truncate font-semibold">{r.name}</div><div className="text-[13px] text-txt3">{r.code} · {r.players} players</div></div>
+                <Link to={`/room/${r.id}`} onClick={() => rememberRoom(r.id, r.code)} className="btn-secondary">Rejoin</Link>
+              </div>
+            ))}
+          </section>
+        )}
+      </main>
+    </>
+  );
+}
+
+function Options<T>({ label, value, onChange, options }: { label: string; value: T; onChange(v: T): void; options: [NoInfer<T>, string, string?][] }) {
+  return (
+    <fieldset className="min-w-0">
+      <legend className="mb-2 font-semibold">{label}</legend>
+      <div className="flex flex-wrap gap-2">
+        {options.map(([v, name, note]) => (
+          <button type="button" key={name} aria-pressed={v === value} onClick={() => onChange(v)}
+            className={`btn min-w-0 flex-1 basis-24 flex-col gap-0 py-2 ${v === value ? 'border-accent bg-accent-soft' : 'border-line bg-s1'}`}>
+            <span>{name}</span>{note && <span className="text-[13px] font-normal text-txt2">{note}</span>}
+          </button>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+export function RoomForm({ initial, submitLabel, onSubmit }: { initial: RoomSettings; submitLabel: string; onSubmit(s: RoomSettings): Promise<void> }) {
+  const [s, set] = useState(initial);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const patch = (p: Partial<RoomSettings>) => set({ ...s, ...p });
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true); setError('');
+    try { await onSubmit(s); } catch (err) { setError((err as Error).message); }
+    setBusy(false);
+  }
+  return (
+    <form onSubmit={submit} className="flex flex-col gap-5">
+      <label className="flex flex-col gap-2 font-semibold">Room name<input className="field font-normal" value={s.name} onChange={(e) => patch({ name: e.target.value })} required maxLength={32} /></label>
+      <div role="group" aria-label="Maximum players" className="flex items-center gap-3">
+        <span className="flex-1 font-semibold">Maximum players<br /><span className="text-[13px] font-normal text-txt3">2 to 10</span></span>
+        <button type="button" className="btn-secondary w-12 text-xl" aria-label="Fewer players" onClick={() => patch({ maxPlayers: Math.max(2, s.maxPlayers - 1) })}>−</button>
+        <output className="font-display w-10 text-center text-3xl font-bold">{s.maxPlayers}</output>
+        <button type="button" className="btn-secondary w-12 text-xl" aria-label="More players" onClick={() => patch({ maxPlayers: Math.min(10, s.maxPlayers + 1) })}>+</button>
+      </div>
+      <Options label="Comfort level" value={s.comfort} onChange={(comfort) => patch({ comfort })} options={[['chill', 'Chill', 'Light and easy'], ['party', 'Party', 'Loud and playful'], ['deep', 'Deep', 'Honest, slower']]} />
+      <Options label="Length" value={s.roundLimit} onChange={(roundLimit) => patch({ roundLimit })} options={[[5, '5 rounds'], [10, '10 rounds'], [20, '20 rounds'], [null, 'Endless']]} />
+      <Options label="Privacy" value={s.privacy} onChange={(privacy) => patch({ privacy })} options={[['code', 'Invite code', 'Code, link or QR'], ['approval', 'Host approval', 'You let each person in']]} />
+      {error && <Alert>{error}</Alert>}
+      <button className="btn-primary" disabled={busy}>{busy ? 'Saving…' : submitLabel}</button>
+    </form>
+  );
+}
+
+export function CreateRoom() {
+  const go = useNavigate();
+  return (
+    <main className="page">
+      <Back /><h1 className="text-3xl">Create room</h1>
+      <RoomForm initial={{ name: 'Friday Circle', maxPlayers: 8, comfort: 'party', roundLimit: 10, privacy: 'code' }} submitLabel="Create room"
+        onSubmit={async (s) => { const r = await api<{ id: string; code: string }>('/rooms', 'POST', s); rememberRoom(r.id, r.code); go(`/room/${r.id}`); }} />
+    </main>
+  );
+}
+
+const JOIN_TITLES: Record<string, string> = { invalid_code: 'No room with that code', full: 'That room is full', unavailable: 'Room unavailable', locked: 'Room locked', banned: 'You can’t join this room' };
+
+export function JoinRoom() {
+  const go = useNavigate();
+  const [code, setCode] = useState((useParams().code ?? '').toUpperCase().slice(0, 6));
+  const [error, setError] = useState<ApiError | null>(null);
+  const [busy, setBusy] = useState(false);
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true); setError(null);
+    try { const r = await api<{ id: string }>('/rooms/join', 'POST', { code }); rememberRoom(r.id, code); go(`/room/${r.id}`); }
+    catch (err) { setError(err as ApiError); setBusy(false); }
+  }
+  return (
+    <main className="page max-w-md">
+      <Back /><h1 className="text-3xl">Join room</h1>
+      <form onSubmit={submit} className="flex flex-col gap-4">
+        <label className="flex flex-col gap-2 font-semibold">Room code
+          <input className="field h-[72px] text-center font-mono !text-3xl font-bold tracking-[0.3em]" value={code} maxLength={6} autoComplete="off" autoCapitalize="characters" aria-invalid={!!error}
+            onChange={(e) => { setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '')); setError(null); }} />
+        </label>
+        {error && <Alert tone={error.code === 'full' ? 'warn' : 'danger'}><strong>{JOIN_TITLES[error.code] ?? 'Could not join'}</strong><div className="text-txt2">{error.message}</div></Alert>}
+        <button className="btn-primary" disabled={code.length !== 6 || busy}>{busy ? 'Joining…' : 'Join room'}</button>
+      </form>
+    </main>
+  );
+}

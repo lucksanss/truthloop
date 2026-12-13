@@ -1,0 +1,5 @@
+project_id = "truthloop"
+
+[auth]
+# No public registration. Accounts are created by the server's admin API only.
+enable_signup = false

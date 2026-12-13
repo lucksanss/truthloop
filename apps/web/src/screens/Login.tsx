@@ -1,0 +1,89 @@
+import { useState, type FormEvent } from 'react';
+import { Eye, EyeOff } from 'lucide-react';
+import { Navigate, useLocation } from 'react-router-dom';
+import type { Me } from '@truthloop/shared';
+import { Alert, Logo } from '../components/ui';
+import { api, ApiError } from '../lib/api';
+import { useAuth } from '../lib/auth';
+
+export function PasswordField({ label, value, onChange, autoComplete, invalid }: { label: string; value: string; onChange(v: string): void; autoComplete: string; invalid?: boolean }) {
+  const [show, setShow] = useState(false);
+  return (
+    <div className="flex flex-col gap-1.5 font-semibold">
+      <label htmlFor={label}>{label}</label>
+      <div className="relative">
+        <input id={label} className="field pr-12 font-normal" type={show ? 'text' : 'password'} value={value} onChange={(e) => onChange(e.target.value)} autoComplete={autoComplete} aria-invalid={invalid} required maxLength={72} />
+        <button type="button" className="absolute inset-y-0 right-0 grid w-12 place-items-center text-txt2" aria-label={show ? 'Hide password' : 'Show password'} aria-pressed={show} onClick={() => setShow(!show)}>
+          {show ? <EyeOff size={20} /> : <Eye size={20} />}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+const NOTICES: Record<string, [string, 'warn' | 'info']> = {
+  session_expired: ['Your session expired. Sign in again.', 'info'],
+  account_disabled: ['This account is disabled. Ask your host.', 'warn'],
+};
+
+export default function Login() {
+  const { me, notice, setMe } = useAuth();
+  const from = (useLocation().state as { from?: string } | null)?.from ?? '/game';
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<ApiError | null>(null);
+  if (me) return <Navigate to={from} replace />;
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true); setError(null);
+    try { setMe((await api<{ user: Me }>('/auth/login', 'POST', { username, password })).user); }
+    catch (err) { setError(err as ApiError); setBusy(false); }
+  }
+  return (
+    <main className="mx-auto flex min-h-dvh w-full max-w-sm flex-col justify-center gap-6 px-4 py-6">
+      <div className="flex flex-col items-center gap-2 text-center">
+        <Logo className="h-12 w-20" />
+        <h1 className="text-3xl tracking-wide">TRUTHLOOP</h1>
+        <p className="text-txt2">Private rooms for Truth or Dare.</p>
+      </div>
+      <form onSubmit={submit} className="card flex flex-col gap-4">
+        {error ? <Alert tone={error.code === 'account_disabled' ? 'warn' : 'danger'}>{error.message}</Alert>
+          : NOTICES[notice] && <Alert tone={NOTICES[notice][1]}>{NOTICES[notice][0]}</Alert>}
+        <label className="flex flex-col gap-1.5 font-semibold">Username
+          <input className="field font-normal" value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" autoCapitalize="none" required maxLength={20} aria-invalid={error?.code === 'invalid_credentials'} />
+        </label>
+        <PasswordField label="Password" value={password} onChange={setPassword} autoComplete="current-password" invalid={error?.code === 'invalid_credentials'} />
+        <button className="btn-primary" disabled={busy}>{busy ? 'Signing in…' : 'Log in'}</button>
+      </form>
+      <p className="text-center text-[13px] text-txt3">No sign-up here. Your host creates your account.</p>
+    </main>
+  );
+}
+
+export function ChangePassword() {
+  const { setMe, logout } = useAuth();
+  const [current, setCurrent] = useState('');
+  const [next, setNext] = useState('');
+  const [error, setError] = useState('');
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    try { setMe((await api<{ user: Me }>('/auth/password', 'POST', { currentPassword: current, newPassword: next })).user); }
+    catch (err) { setError((err as Error).message); }
+  }
+  return (
+    <main className="page">
+      <h1 className="text-3xl">Set your password</h1>
+      <p className="text-txt2">Replace the temporary password before you play.</p>
+      <form onSubmit={submit} className="card flex flex-col gap-4">
+        {error && <Alert>{error}</Alert>}
+        <PasswordField label="Temporary password" value={current} onChange={setCurrent} autoComplete="current-password" />
+        <PasswordField label="New password" value={next} onChange={setNext} autoComplete="new-password" />
+        <p className="text-[13px] text-txt3">At least 10 characters.</p>
+        <button className="btn-primary">Save password</button>
+        <button type="button" className="btn-ghost" onClick={() => void logout()}>Log out</button>
+      </form>
+    </main>
+  );
+}

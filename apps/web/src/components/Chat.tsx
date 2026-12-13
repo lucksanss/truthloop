@@ -1,0 +1,34 @@
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Send, X } from 'lucide-react';
+import type { Outgoing } from '../lib/useRoom';
+import { Avatar } from './ui';
+
+export default function Chat({ messages, send, onClose }: { messages: Outgoing[]; send(text: string, clientId?: string): void; onClose(): void }) {
+  const [draft, setDraft] = useState('');
+  const end = useRef<HTMLLIElement>(null);
+  useEffect(() => { end.current?.scrollIntoView({ block: 'nearest' }); }, [messages.length]);
+  const submit = (e: FormEvent) => { e.preventDefault(); if (draft.trim()) { send(draft.trim()); setDraft(''); } };
+  return (
+    <aside aria-label="Room chat" className="absolute inset-y-0 right-0 z-10 flex w-full flex-col border-l border-s3 bg-[#101314] md:w-80 xl:static xl:w-[300px]">
+      <div className="flex items-center justify-between border-b border-s3 pl-4"><h2 className="flex min-h-14 items-center text-base">Room chat</h2>
+        <button className="btn-ghost xl:hidden" aria-label="Close chat" onClick={onClose}><X size={20} /></button></div>
+      <ul role="log" className="flex flex-1 flex-col gap-3 overflow-y-auto p-4">
+        {messages.length === 0 && <li className="m-auto text-center text-txt3"><strong className="text-txt">No messages yet</strong><br />Use chat for side notes. The game happens in voice.</li>}
+        {messages.map((m) => (
+          <li key={`${m.senderId}:${m.clientId}`} className="flex gap-2.5">
+            <Avatar name={m.senderName} color={m.color} size={28} />
+            <div className="min-w-0"><span className="font-semibold">{m.senderName}</span> <time className="text-xs text-txt3">{new Date(m.createdAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</time>
+              <p className={`break-words whitespace-pre-wrap ${m.status === 'sending' ? 'text-txt3' : 'text-txt2'}`}>{m.text}</p>
+              {m.status === 'failed' && <button className="btn-secondary border-danger text-danger" onClick={() => send(m.text, m.clientId)}>Not sent · Retry</button>}
+            </div>
+          </li>
+        ))}
+        <li ref={end} />
+      </ul>
+      <form onSubmit={submit} className="safe-b flex gap-2 border-t border-s3 p-2.5">
+        <input className="field h-11 flex-1" aria-label="Message" placeholder="Message the room" value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={500} />
+        <button className="btn-primary min-h-11 w-11 px-0" aria-label="Send message"><Send size={18} /></button>
+      </form>
+    </aside>
+  );
+}

@@ -1,0 +1,40 @@
+import { Headphones, MessageSquare, Mic, MicOff, Settings2 } from 'lucide-react';
+import { useState } from 'react';
+import type { Voice } from '../lib/useVoice';
+import { Dialog } from './ui';
+
+const LABEL = { off: 'Not in voice', connecting: 'Connecting…', connected: 'Voice connected', reconnecting: 'Reconnecting voice…', lost: 'Voice connection lost' };
+
+export default function VoiceBar({ voice, unread, onChat }: { voice: Voice; unread: number; onChat(): void }) {
+  const [devices, setDevices] = useState(false);
+  const on = voice.state === 'connected' || voice.state === 'reconnecting';
+  return (
+    <footer aria-label="Voice controls" className="safe-b shrink-0 border-t border-s3 bg-[#101314] px-3 pt-2.5">
+      <p role="status" className={`mb-1.5 text-center text-[13px] ${voice.error || voice.micBlocked || voice.state === 'lost' ? 'text-warn' : 'text-txt3'}`}>
+        {voice.error || (voice.micBlocked ? 'Microphone blocked. Allow it in your browser settings; you can still listen.' : LABEL[voice.state])}
+        {voice.needsTap && <button className="btn-secondary ml-2" onClick={voice.unlock}>Tap to enable sound</button>}
+      </p>
+      <div className="flex items-center justify-center gap-2">
+        <button className={`btn h-12 ${on && voice.muted ? 'border-danger bg-[#3a1c1b] text-[#ffb4ad]' : 'border-line bg-s2'}`} disabled={!on} aria-pressed={on && voice.muted} onClick={voice.toggleMute}>
+          {voice.muted ? <MicOff size={20} /> : <Mic size={20} />}<span className="max-[359px]:sr-only">{voice.muted ? 'Unmute' : 'Mute'}</span>
+        </button>
+        <button className="btn-secondary h-12" disabled={voice.state === 'connecting'} onClick={() => (on ? voice.leave() : void voice.join())}>
+          <Headphones size={20} />{on ? 'Leave voice' : voice.state === 'lost' ? 'Rejoin voice' : 'Join voice'}
+        </button>
+        {on && <button className="btn-secondary h-12 w-12 px-0" aria-label="Audio devices" onClick={() => setDevices(true)}><Settings2 size={20} /></button>}
+        <button className="btn-secondary relative h-12 min-w-12" aria-label={`Chat${unread ? `, ${unread} unread` : ''}`} onClick={onChat}>
+          <MessageSquare size={20} />{unread > 0 && <span className="text-[13px] font-bold text-accent-text">{unread}</span>}
+        </button>
+      </div>
+      {devices && (
+        <Dialog title="Audio devices" onClose={() => setDevices(false)}>
+          <label className="font-semibold">Microphone<select className="field font-normal" onChange={(e) => voice.selectDevice('audioinput', e.target.value)}>{voice.mics.map((d, i) => <option key={d.deviceId} value={d.deviceId}>{d.label || `Microphone ${i + 1}`}</option>)}</select></label>
+          {voice.outputs.length > 0 ? <label className="font-semibold">Speaker<select className="field font-normal" onChange={(e) => voice.selectDevice('audiooutput', e.target.value)}>{voice.outputs.map((d, i) => <option key={d.deviceId} value={d.deviceId}>{d.label || `Speaker ${i + 1}`}</option>)}</select></label>
+            : <p className="text-txt3">This browser uses the system speaker.</p>}
+          <p className="text-[13px] text-txt3">Tap a player to change their volume or mute them for yourself.</p>
+          <button className="btn-primary" onClick={() => setDevices(false)}>Done</button>
+        </Dialog>
+      )}
+    </footer>
+  );
+}

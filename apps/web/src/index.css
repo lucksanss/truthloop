@@ -1,0 +1,43 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-bg: #0b0d0e; --color-s1: #121516; --color-s2: #181c1e; --color-s3: #252b2d; --color-line: #30383b; --color-line2: #66726d;
+  --color-txt: #f2f5f4; --color-txt2: #b4bdba; --color-txt3: #8c9692;
+  --color-accent: #34c98a; --color-accent-hover: #4fdb9f; --color-accent-text: #6fe0ae; --color-accent-soft: #12352a; --color-on-accent: #04150e;
+  --color-amber: #e8b36b; --color-warn: #f0c75e; --color-danger: #ff8a80; --color-info: #8fb8ff; --color-focus: #8ef0c4;
+  --font-sans: 'Figtree Variable', system-ui, sans-serif; --font-display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+}
+
+@layer base {
+  html { color-scheme: dark; }
+  body { @apply bg-bg text-txt font-sans text-[15px] antialiased; }
+  h1, h2 { font-family: var(--font-display); font-weight: 700; }
+  button, a, label, input, select { -webkit-tap-highlight-color: transparent; }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; opacity: 0.45; }
+  :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+}
+
+@utility btn {
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-4 font-semibold transition hover:brightness-115 active:translate-y-px;
+}
+
+@layer components {
+  .btn-primary { @apply btn min-h-12 border-accent bg-accent font-bold text-on-accent; }
+  .btn-secondary { @apply btn border-line2 bg-s1 text-txt; }
+  .btn-ghost { @apply btn border-transparent text-txt2; }
+  .btn-danger { @apply btn border-danger bg-danger font-bold text-[#140807]; }
+  .field { @apply h-12 w-full min-w-0 rounded-xl border border-line2 bg-bg px-3.5 text-base text-txt aria-invalid:border-danger; }
+  .card { @apply rounded-3xl border border-white/8 bg-s1 p-5; }
+  .page { @apply mx-auto flex w-full max-w-xl flex-col gap-5 px-4 py-6; }
+  .safe-b { padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+  .safe-t { padding-top: env(safe-area-inset-top); }
+}
+
+.ring-spin { animation: spin 0.9s linear infinite; border-top-color: transparent !important; }
+.bars span { width: 3px; height: 16px; background: currentColor; animation: pulse-bar 0.9s infinite; }
+.bars span:nth-child(2) { animation-delay: 0.2s; }
+.bars span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes pulse-bar { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
