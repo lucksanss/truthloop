@@ -66,7 +66,17 @@ pnpm test:e2e                           # 3 browser tests; needs ports 3001 and 
 ```
 Use `TEST_DATABASE_URL` for a different server. Never point it at production.
 
-## Deployment
+## Deployment: one free service (no terminal needed)
+`render.yaml` runs the game server and serves the app from one Render free web service; Vercel is not needed.
+
+1. **Supabase** (free, region Singapore or nearest): create the project, run `supabase/migrations/20261213000000_init.sql` in the SQL Editor, turn off "Allow new users to sign up" (leave Email enabled).
+2. **LiveKit Cloud** (free Build plan): create a project and an API key.
+3. **Render:** New → Blueprint → this repository, then fill in the values. `DATABASE_URL` is Supabase's **session pooler** string. `FIRST_ADMIN_PASSWORD` needs 12+ characters.
+4. Open the site, sign in as the first admin, set a new password, then delete the two `FIRST_ADMIN_*` variables.
+
+Free limits: Render sleeps after 15 idle minutes (about a minute to wake); Supabase pauses after a week of little use (resume it in the dashboard).
+
+## Deployment: separate web (Vercel) and server
 1. **Supabase:** create a project. Run `supabase link` then `supabase db push`. In Authentication settings turn **off** "Allow new users to sign up" (leave the Email provider on; the server signs in with internal addresses). Download the database CA certificate.
 2. **LiveKit:** as above.
 3. **Server:** deploy the `Dockerfile` to a host that keeps a process running (Render, Railway, Fly.io, a VPS). Run **exactly one instance**. Set the server variables, `NODE_ENV=production`, `APP_ORIGINS=https://your-app.vercel.app`, `TRUST_PROXY=2`. Use the Supabase direct or session-pooler connection string. Health check: `/health`.

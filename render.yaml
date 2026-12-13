@@ -4,6 +4,7 @@ services:
     name: truthloop
     runtime: node
     plan: free
+    region: singapore
     buildCommand: pnpm install --frozen-lockfile --prod=false && pnpm build
     startCommand: node apps/server/dist/index.js
     healthCheckPath: /health
