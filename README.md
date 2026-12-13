@@ -71,7 +71,7 @@ Use `TEST_DATABASE_URL` for a different server. Never point it at production.
 
 1. **Supabase** (free, region Singapore or nearest): create the project, run `supabase/migrations/20261213000000_init.sql` in the SQL Editor, turn off "Allow new users to sign up" (leave Email enabled).
 2. **LiveKit Cloud** (free Build plan): create a project and an API key.
-3. **Render:** New → Blueprint → this repository, then fill in the values. `DATABASE_URL` is Supabase's **session pooler** string. `FIRST_ADMIN_PASSWORD` needs 12+ characters.
+3. **Render:** New → Blueprint → this repository, then fill in the values. `DATABASE_URL` is Supabase's **session pooler** string (Supabase's certificate is built in). `FIRST_ADMIN_PASSWORD` needs 12+ characters.
 4. Open the site, sign in as the first admin, set a new password, then delete the two `FIRST_ADMIN_*` variables.
 
 Free limits: Render sleeps after 15 idle minutes (about a minute to wake); Supabase pauses after a week of little use (resume it in the dashboard).
