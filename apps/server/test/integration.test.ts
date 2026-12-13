@@ -306,6 +306,11 @@ describe('single-service hosting', () => {
     expect(page.headers.get('content-security-policy')).toContain("connect-src 'self' https: wss:");
     expect((await get('/api/nope')).status).toBe(404);
     expect((await get('/assets/nope.js')).status).toBe(404);
+    // Long polling from the same origin sends no Origin header; other sites are still refused.
+    const poll = (headers: Record<string, string>) => fetch(url + '/socket.io/?EIO=4&transport=polling', { headers }).then((r) => r.status);
+    expect(await poll({ 'sec-fetch-site': 'same-origin' })).toBe(200);
+    expect(await poll({ 'sec-fetch-site': 'cross-site' })).toBe(403);
+    expect(await poll({ origin: 'https://evil.test', 'sec-fetch-site': 'same-origin' })).toBe(403);
     await web.close();
     rmSync(dist, { recursive: true });
   });

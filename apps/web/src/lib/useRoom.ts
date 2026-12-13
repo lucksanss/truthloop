@@ -39,6 +39,8 @@ export function useRoom(roomId: string) {
     let stopped = false;
     let retry: number | undefined;
     const s = io(SOCKET_URL, {
+      // Try a WebSocket first; fall back to polling on networks that block it.
+      transports: ['websocket', 'polling'], tryAllTransports: true,
       // A fresh one-time ticket for every (re)connection.
       auth: (cb) => { api<{ ticket: string }>('/socket-ticket', 'POST', {}).then((r) => cb(r), () => cb({})); },
     });

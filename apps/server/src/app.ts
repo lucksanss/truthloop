@@ -211,7 +211,8 @@ export async function createApp(env: Env) {
   const io = new Server(server, {
     cors: { origin: env.origins, credentials: true },
     maxHttpBufferSize: 8 * 1024,
-    allowRequest: (req, done) => done(null, env.origins.includes(req.headers.origin ?? '')),
+    // Browsers omit Origin on same-origin GETs (long polling) but still mark them; pages cannot forge that header.
+    allowRequest: (req, done) => done(null, req.headers.origin ? env.origins.includes(req.headers.origin) : req.headers['sec-fetch-site'] === 'same-origin'),
   });
   const channel = (roomId: string) => `room:${roomId}`;
   const waiting = (roomId: string) => `wait:${roomId}`;
