@@ -1,0 +1,22 @@
+# One free service that runs the game server and serves the app.
+services:
+  - type: web
+    name: truthloop
+    runtime: node
+    plan: free
+    buildCommand: pnpm install --frozen-lockfile --prod=false && pnpm build
+    startCommand: node apps/server/dist/index.js
+    healthCheckPath: /health
+    envVars:
+      - { key: NODE_VERSION, value: "22" }
+      - { key: NODE_ENV, value: production }
+      - { key: WEB_DIST, value: apps/web/dist }
+      - { key: DATABASE_URL, sync: false }
+      - { key: DATABASE_CA_CERT, sync: false }
+      - { key: SUPABASE_URL, sync: false }
+      - { key: SUPABASE_SERVICE_ROLE_KEY, sync: false }
+      - { key: LIVEKIT_URL, sync: false }
+      - { key: LIVEKIT_API_KEY, sync: false }
+      - { key: LIVEKIT_API_SECRET, sync: false }
+      - { key: FIRST_ADMIN_USERNAME, sync: false }
+      - { key: FIRST_ADMIN_PASSWORD, sync: false }

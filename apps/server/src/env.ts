@@ -9,7 +9,14 @@ const schema = z.object({
   SUPABASE_URL: z.url(),
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
   /** Comma separated list of web origins allowed to call the API and open sockets. */
-  APP_ORIGINS: z.string().default('http://localhost:5173'),
+  APP_ORIGINS: z.string().optional(),
+  /** Set by Render; used as the allowed origin when APP_ORIGINS is not set. */
+  RENDER_EXTERNAL_URL: z.string().optional(),
+  /** Folder of the built web app. Set it to serve the app and the API from this one server. */
+  WEB_DIST: z.string().optional(),
+  /** Creates the first administrator on startup, only while no administrator exists. */
+  FIRST_ADMIN_USERNAME: z.string().optional(),
+  FIRST_ADMIN_PASSWORD: z.string().min(12).optional(),
   LIVEKIT_URL: z.string().optional(),
   LIVEKIT_API_KEY: z.string().optional(),
   LIVEKIT_API_SECRET: z.string().optional(),
@@ -34,7 +41,7 @@ export function loadEnv(source: Record<string, string | undefined> = process.env
   const e = parsed.data;
   return {
     ...e,
-    origins: e.APP_ORIGINS.split(',').map((o) => o.trim().replace(/\/$/, '')),
+    origins: (e.APP_ORIGINS ?? e.RENDER_EXTERNAL_URL ?? 'http://localhost:5173').split(',').map((o) => o.trim().replace(/\/$/, '')),
     cookieSecure: e.COOKIE_SECURE ? e.COOKIE_SECURE === 'true' : e.NODE_ENV === 'production',
     timings: { select: e.SELECT_MS, choose: e.CHOOSE_MS, roundEnd: e.ROUND_END_MS, grace: e.GRACE_MS, hostGrace: e.HOST_GRACE_MS },
     voice: e.LIVEKIT_URL && e.LIVEKIT_API_KEY && e.LIVEKIT_API_SECRET ? { url: e.LIVEKIT_URL, key: e.LIVEKIT_API_KEY, secret: e.LIVEKIT_API_SECRET } : null,

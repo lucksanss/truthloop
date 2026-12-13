@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { createServer } from 'node:http';
+import { resolve } from 'node:path';
 import cors from 'cors';
 import { parseCookie, stringifySetCookie } from 'cookie';
 import express, { type NextFunction, type Request, type Response } from 'express';
@@ -37,7 +38,10 @@ export async function createApp(env: Env) {
   const server = createServer(app);
   app.disable('x-powered-by');
   app.set('trust proxy', env.TRUST_PROXY);
-  app.use(helmet());
+  app.use(helmet({
+    // The web app may be served from here, and voice connects to LiveKit over https and wss.
+    contentSecurityPolicy: { directives: { connectSrc: ["'self'", 'https:', 'wss:'], upgradeInsecureRequests: env.cookieSecure ? [] : null } },
+  }));
   app.use(cors({ origin: env.origins, credentials: true }));
   app.use(express.json({ limit: '8kb' }));
   app.use('/api', (req, res, next) => {
@@ -186,6 +190,16 @@ export async function createApp(env: Env) {
       select $1, p.id, (select id from rooms where id=$3), $4 from profiles p where p.id=$2`, [req.user!.id, body.reportedId, body.roomId, body.reason]);
     res.status(201).json({ ok: true });
   });
+
+  if (env.WEB_DIST) {
+    const dist = resolve(env.WEB_DIST);
+    app.use(express.static(dist, { setHeaders: (res, file) => { if (file.endsWith('sw.js')) res.setHeader('Cache-Control', 'no-cache'); } }));
+    // Page addresses such as /join/ABC234 load the app; API and missing asset requests still 404.
+    app.use((req, res, next) => {
+      if (req.method !== 'GET' || /^\/(api|assets|socket\.io)(\/|$)/.test(req.path) || !req.accepts('html')) return next();
+      res.sendFile(resolve(dist, 'index.html'));
+    });
+  }
 
   app.use((_req, res) => { res.status(404).json({ error: 'not_found', message: 'Not found.' }); });
   app.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {

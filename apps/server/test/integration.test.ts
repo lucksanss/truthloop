@@ -1,4 +1,7 @@
 import { randomUUID } from 'node:crypto';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import pg from 'pg';
 import { io, type Socket } from 'socket.io-client';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -282,6 +285,29 @@ describe('rooms, sockets and the game', () => {
     expect(claims.video.roomAdmin).toBeUndefined();
     expect(claims.exp - claims.nbf).toBeLessThanOrEqual(600);
     sockets.splice(0).forEach((s) => s.close());
+  });
+});
+
+describe('single-service hosting', () => {
+  it('creates a first admin only while none exists', async () => {
+    expect(await app.accounts.ensureFirstAdmin('second_admin', 'another-password-123')).toBe(false);
+    expect((await sql.query("select 1 from profiles where username = 'second_admin'")).rowCount).toBe(0);
+  });
+
+  it('serves the web app without swallowing API or asset errors', async () => {
+    const dist = mkdtempSync(join(tmpdir(), 'tl-web-'));
+    writeFileSync(join(dist, 'index.html'), '<!doctype html><title>TRUTHLOOP</title>');
+    const web = await createApp(loadEnv({ DATABASE_URL: dbUrl, SUPABASE_URL: supabase.url, SUPABASE_SERVICE_ROLE_KEY: 'service-test', WEB_DIST: dist, RENDER_EXTERNAL_URL: ORIGIN }));
+    await new Promise<void>((done) => web.server.listen(0, '127.0.0.1', done));
+    const url = `http://127.0.0.1:${(web.server.address() as { port: number }).port}`;
+    const get = (path: string) => fetch(url + path, { headers: { accept: 'text/html,*/*' } });
+    const page = await get('/join/ABC234');
+    expect(await page.text()).toContain('TRUTHLOOP');
+    expect(page.headers.get('content-security-policy')).toContain("connect-src 'self' https: wss:");
+    expect((await get('/api/nope')).status).toBe(404);
+    expect((await get('/assets/nope.js')).status).toBe(404);
+    await web.close();
+    rmSync(dist, { recursive: true });
   });
 });
 

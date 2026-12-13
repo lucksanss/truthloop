@@ -1,5 +1,5 @@
 import { createHash, randomBytes, randomInt, randomUUID } from 'node:crypto';
-import { AVATAR_COLORS, type AdminUser, type Me, type Role } from '@truthloop/shared';
+import { AVATAR_COLORS, createUserSchema, type AdminUser, type Me, type Role } from '@truthloop/shared';
 import { tx, type Db } from './db';
 import type { Identity } from './identity';
 
@@ -49,8 +49,18 @@ export function createAccounts(db: Db, identity: Identity) {
     return { token, maxAgeMs: SESSION_DAYS * 86_400_000 };
   }
 
+  /** Lets a host without a terminal create the first admin. Does nothing once any admin exists. */
+  async function ensureFirstAdmin(username: string, password: string) {
+    const { rowCount } = await db.query("select 1 from profiles where role = 'admin' limit 1");
+    if (rowCount) return false;
+    const input = createUserSchema.parse({ username, displayName: username, role: 'admin' });
+    await create(input, password);
+    return true;
+  }
+
   return {
     create,
+    ensureFirstAdmin,
     get: (id: string) => one('id', id),
     newSession,
     async login(username: string, password: string) {
