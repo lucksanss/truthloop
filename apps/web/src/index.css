@@ -1,42 +1,70 @@
 @import 'tailwindcss';
 @import './motion.css';
 
+/* Funk poster: grape paper, candy inks, fat outlines and hard shadows. */
 @theme {
-  --color-bg: #0b0d0e; --color-s1: #121516; --color-s2: #181c1e; --color-s3: #252b2d; --color-line: #30383b; --color-line2: #66726d;
-  --color-txt: #f2f5f4; --color-txt2: #b4bdba; --color-txt3: #8c9692;
-  --color-accent: #34c98a; --color-accent-hover: #4fdb9f; --color-accent-text: #6fe0ae; --color-accent-soft: #12352a; --color-on-accent: #04150e;
-  --color-amber: #e8b36b; --color-warn: #f0c75e; --color-danger: #ff8a80; --color-info: #8fb8ff; --color-focus: #8ef0c4;
-  --font-sans: 'Figtree Variable', system-ui, sans-serif; --font-display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  --color-bg: #2b0b57; --color-s1: #3b1272; --color-s2: #481a86; --color-s3: #5e2ba3; --color-line: #7d49c2; --color-line2: #a678e0;
+  --color-txt: #fff6e6; --color-txt2: #ecdcff; --color-txt3: #c9aef2; --color-ink: #17042f; --color-cream: #fff6e6;
+  --color-accent: #2ff5c0; --color-accent-hover: #6bffd4; --color-accent-text: #7dffd9; --color-accent-soft: #0d5f6b; --color-on-accent: #17042f;
+  --color-pink: #ff4fa3; --color-sun: #ffd93d; --color-amber: #ff9a2e; --color-warn: #ffd93d; --color-danger: #ff7a8c; --color-info: #8fd0ff; --color-focus: #ffd93d;
+  --font-sans: 'Fredoka Variable', system-ui, sans-serif; --font-display: 'Shrikhand', 'Fredoka Variable', serif;
 }
 
 @layer base {
-  html { color-scheme: dark; }
-  body { @apply bg-bg text-txt font-sans text-[15px] antialiased; }
-  h1, h2 { font-family: var(--font-display); font-weight: 700; }
+  html { color-scheme: dark; background: var(--color-bg); }
+  body { @apply text-txt font-sans text-base antialiased; }
+  h1, h2 { font-family: var(--font-display); font-weight: 400; }
+  h1 { text-shadow: 0.07em 0.07em 0 var(--color-ink); }
   button, a, label, input, select { -webkit-tap-highlight-color: transparent; }
   button { cursor: pointer; }
-  button:disabled { cursor: not-allowed; opacity: 0.45; }
-  :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+  button:disabled { cursor: not-allowed; opacity: 0.5; }
+  :focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
+  ::placeholder { color: #6d548f; }
 }
 
 @utility btn {
-  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-4 font-semibold transition hover:brightness-115 active:translate-y-px;
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full border-[3px] border-ink px-4 font-semibold shadow-[0_5px_0_var(--color-ink)] hover:brightness-110;
 }
 
 @layer components {
-  .btn-primary { @apply btn min-h-12 border-accent bg-accent font-bold text-on-accent; }
-  .btn-secondary { @apply btn border-line2 bg-s1 text-txt; }
-  .btn-ghost { @apply btn border-transparent text-txt2; }
-  .btn-danger { @apply btn border-danger bg-danger font-bold text-[#140807]; }
-  .field { @apply h-12 w-full min-w-0 rounded-xl border border-line2 bg-bg px-3.5 text-base text-txt aria-invalid:border-danger; }
-  .card { @apply rounded-3xl border border-white/8 bg-s1 p-5; }
-  .page { @apply mx-auto flex w-full max-w-xl flex-col gap-5 px-4 py-6; }
+  .btn-primary { @apply btn min-h-12 bg-pink text-lg font-bold text-ink; }
+  .btn-secondary { @apply btn bg-cream text-ink; }
+  .btn-secondary[aria-pressed='true'] { @apply bg-accent; }
+  .btn-ghost { @apply btn border-transparent text-txt2 underline decoration-2 underline-offset-4 shadow-none; }
+  .btn-danger { @apply btn bg-danger font-bold text-ink; }
+  .field { @apply h-12 w-full min-w-0 rounded-2xl border-[3px] border-ink bg-cream px-3.5 text-base text-ink aria-invalid:border-danger; }
+  .card { @apply rounded-[28px] border-[3px] border-ink bg-s1 p-5 shadow-[0_8px_0_var(--color-ink)]; }
+  /* A solid candy-coloured panel: text inside turns to ink. */
+  .slab { --color-txt: #17042f; --color-txt2: #2c1150; --color-txt3: #45246f; color: var(--color-ink); }
+  .page { @apply mx-auto flex w-full max-w-xl flex-col gap-6 px-4 py-6; }
+  .bar { @apply border-ink bg-s1; }
   .safe-b { padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
   .safe-t { padding-top: env(safe-area-inset-top); }
 }
+.font-display { font-weight: 400 !important; }
+
+/* Slow lava-lamp blobs behind every screen. Pseudo-elements, so they never affect layout. */
+body::before { content: ''; position: fixed; inset: -20%; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(38% 30% at 18% 22%, #ff4fa366, transparent 70%),
+    radial-gradient(34% 28% at 85% 35%, #ff9a2e55, transparent 70%),
+    radial-gradient(42% 32% at 30% 82%, #2ff5c040, transparent 70%),
+    radial-gradient(36% 30% at 80% 85%, #7a3bff80, transparent 70%);
+  animation: lava 16s ease-in-out infinite alternate; }
+@keyframes lava { 50% { transform: translate(5%, -4%) rotate(8deg) scale(1.08); } to { transform: translate(-6%, 5%) rotate(-7deg) scale(1.02); } }
+
+/* Scrolling party tape across the sign-in screen. */
+.ribbons::before, .ribbons::after { position: fixed; z-index: -1; left: -20vw; width: 140vw; overflow: hidden; white-space: nowrap; pointer-events: none;
+  font-family: var(--font-display); font-size: 1.5rem; padding: 6px 0; color: var(--color-ink); border-block: 3px solid var(--color-ink);
+  content: 'truth ✦ dare ✦ truth ✦ dare ✦ truth ✦ dare ✦ truth ✦ dare ✦ truth ✦ dare ✦ truth ✦ dare ✦ truth ✦ dare ✦ truth ✦ dare ✦ '; text-indent: 0; }
+.ribbons::before { top: 6%; rotate: -7deg; background: var(--color-sun); animation: tape 14s linear infinite; }
+.ribbons::after { bottom: 4%; rotate: 6deg; background: var(--color-accent); animation: tape 18s linear infinite reverse; }
+@keyframes tape { from { text-indent: 0; } to { text-indent: -20rem; } }
+
+.wordmark { color: var(--color-sun); text-shadow: 0.05em 0.05em 0 var(--color-pink), 0.11em 0.11em 0 var(--color-ink); rotate: -3deg; }
 
 .ring-spin { animation: spin 0.9s linear infinite; border-top-color: transparent !important; }
-.bars span { width: 3px; height: 16px; background: currentColor; animation: pulse-bar 0.9s infinite; }
+.bars span { width: 4px; height: 16px; border-radius: 4px; background: currentColor; animation: pulse-bar 0.9s infinite; }
 .bars span:nth-child(2) { animation-delay: 0.2s; }
 .bars span:nth-child(3) { animation-delay: 0.4s; }
 @keyframes pulse-bar { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }

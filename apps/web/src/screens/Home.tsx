@@ -14,8 +14,8 @@ export function Home() {
   useEffect(() => { api<{ rooms: typeof rooms }>('/rooms').then((r) => setRooms(r.rooms), () => {}); }, []);
   return (
     <>
-      <header className="safe-t flex min-h-16 items-center gap-3 border-b border-s3 px-4">
-        <span className="font-display flex-1 text-lg font-bold tracking-wide">TRUTHLOOP</span>
+      <header className="bar safe-t flex min-h-16 items-center gap-3 border-b-[3px] px-4">
+        <span className="font-display flex-1 text-xl text-sun">TRUTHLOOP</span>
         {me!.role === 'admin' && <Link to="/admin" className="btn-ghost" aria-label="Admin"><Shield size={20} /></Link>}
         <Link to="/settings" aria-label="Profile and settings" className="rounded-full"><Avatar name={me!.displayName} color={me!.color} size={44} /></Link>
         <button className="btn-secondary w-11 px-0" aria-label="Log out" onClick={() => void logout()}><LogOut size={20} /></button>
@@ -28,14 +28,14 @@ export function Home() {
           <p className="mt-2 text-txt2">Start a private room or enter a code someone sent you.</p>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
-          <section className="seat-in card flex flex-col gap-3 border-accent bg-accent-soft"><h2 className="text-xl">Create a private room</h2><p className="flex-1 text-txt2">Choose the size, comfort level and length. You’ll be the host.</p><Link to="/game/create" className="btn-primary">Create room</Link></section>
-          <section className="seat-in card flex flex-col gap-3 [animation-delay:90ms]"><h2 className="text-xl">Join with a code</h2><p className="flex-1 text-txt2">Six characters, from your host’s invite.</p><Link to="/join" className="btn-secondary min-h-12">Enter code</Link></section>
+          <section className="seat-in slab card flex -rotate-1 flex-col gap-3 !bg-accent"><h2 className="text-2xl">Create a private room</h2><p className="flex-1 text-txt2">Choose the size, comfort level and length. You’ll be the host.</p><Link to="/game/create" className="btn-primary">Create room</Link></section>
+          <section className="seat-in slab card flex rotate-1 flex-col gap-3 !bg-sun [animation-delay:90ms]"><h2 className="text-2xl">Join with a code</h2><p className="flex-1 text-txt2">Six characters, from your host’s invite.</p><Link to="/join" className="btn-primary">Enter code</Link></section>
         </div>
         {rooms.length > 0 && (
           <section>
             <h2 className="mb-2 text-base text-txt3">Your open rooms</h2>
             {rooms.map((r) => (
-              <div key={r.id} className="flex items-center gap-3 border-t border-s3 py-3">
+              <div key={r.id} className="card mb-3 flex items-center gap-3 !p-3">
                 <div className="min-w-0 flex-1"><div className="truncate font-semibold">{r.name}</div><div className="text-[13px] text-txt3">{r.code} · {r.players} players</div></div>
                 <Link to={`/room/${r.id}`} onClick={() => rememberRoom(r.id, r.code)} className="btn-secondary">Rejoin</Link>
               </div>

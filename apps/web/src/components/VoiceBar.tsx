@@ -9,13 +9,13 @@ export default function VoiceBar({ voice, unread, onChat }: { voice: Voice; unre
   const [devices, setDevices] = useState(false);
   const on = voice.state === 'connected' || voice.state === 'reconnecting';
   return (
-    <footer aria-label="Voice controls" className="safe-b shrink-0 border-t border-s3 bg-[#101314] px-3 pt-2.5">
+    <footer aria-label="Voice controls" className="bar safe-b shrink-0 border-t-[3px] px-3 pt-2.5">
       <p role="status" className={`mb-1.5 text-center text-[13px] ${voice.error || voice.micBlocked || voice.state === 'lost' ? 'text-warn' : 'text-txt3'}`}>
         {voice.error || (voice.micBlocked ? 'Microphone blocked. Allow it in your browser settings; you can still listen.' : LABEL[voice.state])}
         {voice.needsTap && <button className="btn-secondary ml-2" onClick={voice.unlock}>Tap to enable sound</button>}
       </p>
       <div className="flex items-center justify-center gap-2">
-        <button className={`btn h-12 ${on && voice.muted ? 'border-danger bg-[#3a1c1b] text-[#ffb4ad]' : 'border-line bg-s2'}`} disabled={!on} aria-pressed={on && voice.muted} onClick={voice.toggleMute}>
+        <button className={`btn h-12 ${on && voice.muted ? 'bg-danger text-ink' : 'bg-cream text-ink'}`} disabled={!on} aria-pressed={on && voice.muted} onClick={voice.toggleMute}>
           {voice.muted ? <MicOff size={20} /> : <Mic size={20} />}<span className="max-[359px]:sr-only">{voice.muted ? 'Unmute' : 'Mute'}</span>
         </button>
         <button className="btn-secondary h-12" disabled={voice.state === 'connecting'} onClick={() => (on ? voice.leave() : void voice.join())}>
@@ -23,7 +23,7 @@ export default function VoiceBar({ voice, unread, onChat }: { voice: Voice; unre
         </button>
         {on && <button className="btn-secondary h-12 w-12 px-0" aria-label="Audio devices" onClick={() => setDevices(true)}><Settings2 size={20} /></button>}
         <button className="btn-secondary relative h-12 min-w-12" aria-label={`Chat${unread ? `, ${unread} unread` : ''}`} onClick={onChat}>
-          <MessageSquare size={20} />{unread > 0 && <span className="text-[13px] font-bold text-accent-text">{unread}</span>}
+          <MessageSquare size={20} />{unread > 0 && <span className="text-[13px] font-bold text-pink">{unread}</span>}
         </button>
       </div>
       {devices && (

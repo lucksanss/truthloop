@@ -9,7 +9,7 @@ export default function Chat({ messages, send, onClose }: { messages: Outgoing[]
   useEffect(() => { end.current?.scrollIntoView({ block: 'nearest' }); }, [messages.length]);
   const submit = (e: FormEvent) => { e.preventDefault(); if (draft.trim()) { send(draft.trim()); setDraft(''); } };
   return (
-    <aside aria-label="Room chat" className="absolute inset-y-0 right-0 z-10 flex w-full flex-col border-l border-s3 bg-[#101314] md:w-80 xl:static xl:w-[300px]">
+    <aside aria-label="Room chat" className="absolute inset-y-0 right-0 z-10 flex w-full flex-col border-l-[3px] border-ink bg-s1 md:w-80 xl:static xl:w-[300px]">
       <div className="flex items-center justify-between border-b border-s3 pl-4"><h2 className="flex min-h-14 items-center text-base">Room chat</h2>
         <button className="btn-ghost xl:hidden" aria-label="Close chat" onClick={onClose}><X size={20} /></button></div>
       <ul role="log" className="flex flex-1 flex-col gap-3 overflow-y-auto p-4">

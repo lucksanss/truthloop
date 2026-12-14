@@ -23,7 +23,7 @@ function Countdown({ left, deadline, label }: { left: number; deadline: number; 
   const seconds = Math.ceil(left / 1000), urgent = seconds <= 5;
   return (
     <div role="timer" aria-label="Countdown" className="flex items-center gap-3 text-txt2">
-      <span className={`relative grid size-16 place-items-center ${urgent ? 'urgent text-danger' : 'text-accent'}`}>
+      <span className={`relative grid size-16 place-items-center ${urgent ? 'urgent text-pink' : 'text-sun'}`}>
         <svg viewBox="0 0 36 36" aria-hidden className="absolute inset-0 -rotate-90">
           <circle cx="18" cy="18" r="16" fill="none" stroke="var(--color-s3)" strokeWidth="3" />
           <circle className="ring-time" cx="18" cy="18" r="16" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" pathLength={100} strokeDasharray="100" strokeDashoffset={100 - Math.min(1, left / full.current.ms) * 100} />
@@ -37,25 +37,24 @@ function Countdown({ left, deadline, label }: { left: number; deadline: number; 
 
 const CONFETTI = Array.from({ length: 28 }, (_, i) => {
   const angle = (i / 28) * Math.PI * 2, far = 70 + ((i * 37) % 70);
-  return { '--x': `${Math.round(Math.cos(angle) * far)}px`, '--y': `${Math.round(Math.sin(angle) * far)}px`, '--r': `${(i * 97) % 540}deg`, '--c': ['#34c98a', '#e8b36b', '#8fb8ff', '#f2f5f4'][i % 4] } as React.CSSProperties;
+  return { '--x': `${Math.round(Math.cos(angle) * far)}px`, '--y': `${Math.round(Math.sin(angle) * far)}px`, '--r': `${(i * 97) % 540}deg`, '--c': ['#2ff5c0', '#ff4fa3', '#ffd93d', '#ff9a2e'][i % 4] } as React.CSSProperties;
 });
 
 function Seat({ role, person, spinning, speaking, active, picking }: { role: 'Questioner' | 'Answerer'; person: MemberView | undefined; spinning: boolean; speaking: boolean; active: boolean; picking: boolean }) {
   const asker = role === 'Questioner';
-  const color = asker ? 'text-accent-text' : 'text-amber';
   return (
-    <section aria-label={role} data-active={active} className={`seat flex min-w-0 flex-1 flex-col items-center gap-2.5 rounded-3xl border-2 px-1.5 py-4 sm:p-6 ${asker ? 'text-accent bg-accent/10' : 'text-amber bg-amber/10'} ${active ? (asker ? 'border-accent' : 'border-amber') : 'border-white/8'}`}>
-      <span className={`text-[13px] font-bold ${color}`}>{role}</span>
+    <section aria-label={role} data-active={active} className={`seat flex min-w-0 flex-1 flex-col items-center gap-2.5 slab rounded-[28px] border-[3px] border-ink px-1.5 py-4 sm:p-6 ${asker ? 'bg-accent' : 'bg-amber'}`}>
+      <span className="font-display text-lg">{role}</span>
       <span className="relative grid size-20 place-items-center min-[380px]:size-28 sm:size-36">
         {/* Round solid ring for the asker, soft square dashed ring for the answerer. */}
-        <span aria-hidden className={`absolute inset-0 border-[3px] ${asker ? 'rounded-full border-accent' : 'rounded-[32%] border-dashed border-amber'} ${spinning ? 'ring-spin' : ''}`} />
+        <span aria-hidden className={`absolute inset-0 border-[3px] ${asker ? 'rounded-full border-ink' : 'rounded-[32%] border-dashed border-ink'} ${spinning ? 'ring-spin' : ''}`} />
         {/* A new key per face restarts the animation: whirling while picking, a thump when it stops. */}
         <Avatar key={`${person?.userId}-${spinning}`} name={person?.name ?? '?'} color={person?.color ?? '#66726D'} square={!asker} size={56} className={`!size-[80%] !text-3xl sm:!text-5xl ${spinning ? 'reel' : picking && person ? 'landed' : person ? 'pop' : ''}`} />
         {picking && !spinning && person && <span aria-hidden className="shock" />}
       </span>
       <span className="w-full truncate text-center text-lg font-bold text-txt" data-testid={role.toLowerCase()}>{person?.name ?? '…'}</span>
-      <span className={`flex min-h-5 items-center gap-1.5 text-[13px] ${color}`}>
-        {speaking ? <><span aria-hidden className="bars flex h-4 items-center gap-0.5"><span /><span /><span /></span>Speaking</> : person && !person.connected ? <span className="text-warn">Reconnecting…</span> : null}
+      <span className="flex min-h-5 items-center gap-1.5 text-[13px] font-semibold">
+        {speaking ? <><span aria-hidden className="bars flex h-4 items-center gap-0.5"><span /><span /><span /></span>Speaking</> : person && !person.connected ? <span>Reconnecting…</span> : null}
       </span>
     </section>
   );
@@ -112,28 +111,28 @@ export default function Game({ room, meId, offset, speaking, act }: { room: Room
 
   const primary = 'glint btn-primary min-h-13 min-w-48 flex-1 max-w-80';
   return (
-    <div data-testid="game" data-phase={room.phase} data-round={room.completedRounds} className="flex flex-1 flex-col gap-4">
+    <div data-testid="game" data-phase={room.phase} data-round={room.completedRounds} className="flex shrink-0 grow flex-col gap-4">
       <ol aria-label="Turn progress" className="flex gap-1">
-        {Array.from({ length: 8 }, (_, i) => <li key={i} aria-label={`Step ${i + 1}${i === step ? ' (current)' : ''}`} className={`h-1.5 flex-1 rounded transition-colors duration-500 ${i < step ? 'bg-[#2a7b59]' : i === step ? 'bg-accent step-now' : 'bg-s3'}`} />)}
+        {Array.from({ length: 8 }, (_, i) => <li key={i} aria-label={`Step ${i + 1}${i === step ? ' (current)' : ''}`} className={`h-2.5 flex-1 rounded-full border-2 border-ink transition-colors duration-500 ${i < step ? 'bg-pink' : i === step ? 'bg-sun step-now' : 'bg-s3'}`} />)}
       </ol>
-      <div className="stage flex flex-1 flex-col items-center justify-center gap-4 sm:gap-7" data-focus={paused ? 'none' : ['SELECT_QUESTIONER', 'ASKING_LIVE', 'CONFIRMING'].includes(phase) ? 'q' : phase === 'ROUND_END' ? 'both' : 'a'}>
+      <div className="stage flex grow flex-col items-center justify-center gap-3 sm:gap-7" data-focus={paused ? 'none' : ['SELECT_QUESTIONER', 'ASKING_LIVE', 'CONFIRMING'].includes(phase) ? 'q' : phase === 'ROUND_END' ? 'both' : 'a'}>
         <div aria-live="assertive" className="max-w-xl text-center">
-          <h1 key={`${phase}-${paused}`} className="headline text-3xl leading-tight sm:text-5xl">{paused ? 'Game paused' : title}</h1>
+          <h1 key={`${phase}-${paused}`} className="headline text-3xl leading-tight sm:text-6xl">{paused ? 'Game paused' : title}</h1>
           <p className="mt-2 text-txt2">{paused ? (room.pauseReason === 'players' ? 'Waiting for at least two players.' : 'The host paused. The turn resumes where it stopped.') : sub}</p>
         </div>
         <div className="relative flex w-full max-w-2xl items-stretch gap-2 sm:gap-8">
-          <span aria-hidden className="absolute top-1/2 left-1/2 z-10 grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-line bg-bg"><Logo className="h-5 w-7" /></span>
+          <span aria-hidden className="absolute top-1/2 left-1/2 z-10 grid size-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-[3px] border-ink bg-bg"><Logo className="h-5 w-7" /></span>
           <Seat role="Questioner" picking={phase === 'SELECT_QUESTIONER'} person={shownQ} spinning={rolling && phase === 'SELECT_QUESTIONER'} active={phase === 'SELECT_QUESTIONER' || phase === 'ASKING_LIVE' || phase === 'CONFIRMING'} speaking={!!q && speaking.includes(q.userId)} />
           <Seat role="Answerer" picking={phase === 'SELECT_ANSWERER'} person={shownA} spinning={rolling && phase === 'SELECT_ANSWERER'} active={phase === 'SELECT_ANSWERER' || phase === 'CHOOSING' || phase === 'RESPONDING'} speaking={!!a && speaking.includes(a.userId)} />
         </div>
         <div className="flex min-h-28 w-full max-w-xl flex-col items-center justify-center gap-2">
           {!paused && phase === 'ROUND_END' && room.lastOutcome !== 'cancelled' && <div aria-hidden className="burst">{CONFETTI.map((style, i) => <i key={i} style={style} />)}</div>}
           {!paused && room.deadline !== null && !picking && phase !== 'ROUND_END' && <Countdown left={left} deadline={room.deadline} label={phase === 'CHOOSING' ? 'seconds to choose' : 'seconds'} />}
-          {choice && ['ASKING_LIVE', 'RESPONDING', 'CONFIRMING'].includes(phase) && <span key={choice} className={`flip rounded-2xl border-2 bg-s2 px-6 py-2 text-xl font-bold ${choice === 'truth' ? 'border-accent' : 'border-amber'}`}>{choice === 'truth' ? 'Truth' : 'Dare'}{room.turn?.autoDare ? ' · time ran out' : ' chosen'}</span>}
+          {choice && ['ASKING_LIVE', 'RESPONDING', 'CONFIRMING'].includes(phase) && <span key={choice} className={`flip font-display rounded-full border-[3px] border-ink px-6 py-1.5 text-2xl text-ink shadow-[0_5px_0_var(--color-ink)] ${choice === 'truth' ? 'bg-accent' : 'bg-pink'}`}>{choice === 'truth' ? 'Truth' : 'Dare'}{room.turn?.autoDare ? ' · time ran out' : ' chosen'}</span>}
           {!paused && <div className="flex w-full flex-wrap justify-center gap-3">
             {phase === 'CHOOSING' && isA && <>
-              <button className="pick btn min-h-24 flex-1 flex-col border-2 border-accent bg-accent-soft text-2xl text-accent-text" disabled={busy || room.truthBlocked} onClick={() => void run({ type: 'choose', choice: 'truth' })}><MessageCircleQuestion size={34} />Truth</button>
-              <button className="pick btn min-h-24 flex-1 flex-col border-2 border-amber bg-[#3a2a12] text-2xl text-amber" disabled={busy} onClick={() => void run({ type: 'choose', choice: 'dare' })}><Zap size={34} />Dare</button>
+              <button className="pick btn font-display min-h-24 flex-1 flex-col !rounded-[28px] bg-accent text-3xl text-ink" disabled={busy || room.truthBlocked} onClick={() => void run({ type: 'choose', choice: 'truth' })}><MessageCircleQuestion size={34} />Truth</button>
+              <button className="pick btn font-display min-h-24 flex-1 flex-col !rounded-[28px] bg-pink text-3xl text-ink" disabled={busy} onClick={() => void run({ type: 'choose', choice: 'dare' })}><Zap size={34} />Dare</button>
               {room.truthBlocked && <p className="w-full text-center text-[13px] text-warn">Two truths in a row. This one is a dare.</p>}
             </>}
             {phase === 'ASKING_LIVE' && isQ && <button className={primary} disabled={busy} onClick={() => void run({ type: 'asked' })}>I have asked it</button>}

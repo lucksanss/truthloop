@@ -1,14 +1,15 @@
 /* Motion. Everything here ends in the element's normal state, so reduced motion (index.css) just shows it. */
 
 /* The loop: a light that keeps travelling round the infinity path. */
-.loop-track { opacity: 0.18; }
+.loop-track { opacity: 0.35; }
 .loop-comet { stroke-dasharray: 22 78; animation: loop-run 2.4s linear infinite; filter: drop-shadow(0 0 2px currentColor); }
-.loop-comet.second { animation-delay: -1.2s; color: var(--color-amber); }
+.loop-comet { color: var(--color-pink); }
+.loop-comet.second { animation-delay: -1.2s; color: var(--color-sun); }
 @keyframes loop-run { to { stroke-dashoffset: -100; } }
 
 /* Buttons squash when pressed. */
 .btn, [class*='btn-'] { transition: transform 0.18s cubic-bezier(0.3, 1.8, 0.5, 1), filter 0.15s; }
-.btn:active:enabled, [class*='btn-']:active:enabled, a[class*='btn-']:active { transform: scale(0.94); }
+.btn:active:enabled, [class*='btn-']:active:enabled, a[class*='btn-']:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--color-ink); }
 .glint:enabled { position: relative; overflow: hidden; }
 .glint:enabled::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, #fff9 50%, transparent 65%); translate: -100% 0; animation: glint 2.6s ease-in-out infinite; pointer-events: none; }
 @keyframes glint { 55%, 100% { translate: 100% 0; } }
@@ -26,20 +27,21 @@
 @keyframes reel { from { transform: translateY(-38%) scaleY(1.25); opacity: 0.35; filter: blur(2px); } }
 .landed { animation: landed 0.6s cubic-bezier(0.2, 1.9, 0.4, 1) backwards; }
 @keyframes landed { from { transform: scale(1.45); } }
-.shock { position: absolute; inset: 0; border-radius: 50%; border: 3px solid currentColor; opacity: 0; pointer-events: none; animation: shock 0.7s ease-out; }
+.shock { position: absolute; inset: 0; border-radius: 50%; border: 5px solid var(--color-txt); opacity: 0; pointer-events: none; animation: shock 0.7s ease-out; }
 @keyframes shock { from { transform: scale(0.8); opacity: 0.9; } to { transform: scale(1.35); opacity: 0; } }
 
-/* Stage lights follow whoever is in focus: green for the asker (left), amber for the answerer (right). */
+/* Stage lights follow whoever is in focus: aqua for the asker (left), tangerine for the answerer (right). */
 .stage { position: relative; isolation: isolate; }
-.stage::before, .stage::after { content: ''; position: absolute; z-index: -1; top: 0; bottom: 0; width: 75%; opacity: 0; transition: opacity 0.6s; pointer-events: none; }
-.stage::before { left: 0; background: radial-gradient(closest-side, #34c98a40, transparent); }
-.stage::after { right: 0; background: radial-gradient(closest-side, #e8b36b40, transparent); }
+.stage::before, .stage::after { content: ''; position: absolute; z-index: -1; top: 0; bottom: 0; width: 80%; opacity: 0; transition: opacity 0.6s; pointer-events: none; }
+.stage::before { left: 0; background: radial-gradient(closest-side, #2ff5c066, transparent); }
+.stage::after { right: 0; background: radial-gradient(closest-side, #ff9a2e70, transparent); }
 .stage[data-focus='q']::before, .stage[data-focus='a']::after, .stage[data-focus='both']::before, .stage[data-focus='both']::after { opacity: 1; animation: breathe 3s ease-in-out infinite; }
 @keyframes breathe { 50% { transform: scale(1.12); } }
 
-.seat { transition: transform 0.45s cubic-bezier(0.25, 1.6, 0.45, 1), opacity 0.3s, box-shadow 0.45s, border-color 0.3s; }
-.seat[data-active='true'] { transform: translateY(-6px); box-shadow: 0 18px 40px -18px currentColor; }
-.seat[data-active='false'] { opacity: 0.62; transform: scale(0.96); }
+.seat { box-shadow: 0 6px 0 var(--color-ink); transition: transform 0.45s cubic-bezier(0.25, 1.6, 0.45, 1), opacity 0.3s, filter 0.3s; }
+.seat[data-active='true'] { transform: translateY(-8px) rotate(-1.5deg); box-shadow: 0 12px 0 var(--color-ink); }
+.seat[data-active='true'] + span + .seat, .seat + .seat[data-active='true'] { rotate: 1.5deg; }
+.seat[data-active='false'] { filter: saturate(0.7) brightness(0.82); transform: scale(0.95); }
 
 .step-now { animation: step-now 1.2s ease-in-out infinite; }
 @keyframes step-now { 50% { opacity: 0.35; } }
@@ -52,7 +54,7 @@
 /* Truth and Dare are dealt like two cards. */
 .pick { --tilt: -3deg; transform: rotate(var(--tilt)); animation: deal 0.5s cubic-bezier(0.2, 1.5, 0.4, 1) backwards; transition: transform 0.2s, box-shadow 0.2s; }
 .pick + .pick { --tilt: 3deg; animation-delay: 0.08s; }
-.pick:enabled:hover { transform: rotate(0deg) translateY(-6px); box-shadow: 0 14px 30px -12px currentColor; }
+.pick:enabled:hover { transform: rotate(0deg) translateY(-6px); }
 .pick:enabled:active { transform: scale(0.95); }
 @keyframes deal { from { transform: translateY(70px) rotate(calc(var(--tilt) * 6)) scale(0.6); opacity: 0; } }
 .pick svg { animation: wiggle 2.2s ease-in-out infinite; }

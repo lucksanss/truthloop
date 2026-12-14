@@ -41,7 +41,7 @@ export default function Admin() {
 
   return (
     <>
-      <header className="safe-t flex min-h-16 items-center gap-3 border-b border-s3 px-4">
+      <header className="bar safe-t flex min-h-16 items-center gap-3 border-b-[3px] px-4">
         <span className="font-display text-lg font-bold">TRUTHLOOP</span><span className="rounded-full border border-warn px-2.5 text-xs font-bold text-warn">Admin</span>
         <Link to="/game" className="btn-ghost ml-auto">Back to game</Link>
       </header>

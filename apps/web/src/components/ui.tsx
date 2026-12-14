@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom';
 const LOOP = 'M12 12c-2-2.5-3-4-5-4a4 4 0 0 0 0 8c2 0 3-1.5 5-4s3-4 5-4a4 4 0 0 1 0 8c-2 0-3-1.5-5-4';
 export function Logo({ className = 'h-8 w-12' }: { className?: string }) {
   return (
-    <svg viewBox="0 4 24 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden className={`overflow-visible text-accent ${className}`}>
+    <svg viewBox="0 4 24 16" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden className={`overflow-visible text-accent ${className}`}>
       <path className="loop-track" d={LOOP} />
       <path className="loop-comet" d={LOOP} pathLength={100} />
       <path className="loop-comet second" d={LOOP} pathLength={100} />
@@ -14,7 +14,7 @@ export function Logo({ className = 'h-8 w-12' }: { className?: string }) {
 }
 export function Avatar({ name, color, size = 40, square = false, className = '' }: { name: string; color: string; size?: number; square?: boolean; className?: string }) {
   return (
-    <span aria-hidden className={`grid shrink-0 place-items-center font-bold text-bg ${className}`}
+    <span aria-hidden className={`grid shrink-0 place-items-center border-[3px] border-ink font-bold text-ink ${className}`}
       style={{ width: size, height: size, background: color, borderRadius: square ? '30%' : '50%', fontSize: size * 0.4 }}>
       {name.trim().charAt(0).toUpperCase() || '?'}
     </span>
@@ -31,7 +31,7 @@ export function Dialog({ title, onClose, children }: { title: string; onClose():
   useEffect(() => { const d = ref.current!; if (!d.open) d.showModal(); return () => d.close(); }, []);
   return (
     <dialog ref={ref} aria-label={title} onCancel={(e) => { e.preventDefault(); onClose(); }}
-      className="m-auto max-h-[90dvh] w-[calc(100%-24px)] max-w-md rounded-3xl border border-line bg-s2 p-6 text-txt backdrop:bg-black/80">
+      className="m-auto max-h-[90dvh] w-[calc(100%-24px)] max-w-md rounded-[28px] border-[3px] border-ink bg-s2 p-6 text-txt shadow-[0_8px_0_var(--color-ink)] backdrop:bg-ink/85">
       <div className="flex flex-col gap-3"><h2 className="text-xl">{title}</h2>{children}</div>
     </dialog>
   );

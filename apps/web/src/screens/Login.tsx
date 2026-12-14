@@ -13,7 +13,7 @@ export function PasswordField({ label, value, onChange, autoComplete, invalid }:
       <label htmlFor={label}>{label}</label>
       <div className="relative">
         <input id={label} className="field pr-12 font-normal" type={show ? 'text' : 'password'} value={value} onChange={(e) => onChange(e.target.value)} autoComplete={autoComplete} aria-invalid={invalid} required maxLength={72} />
-        <button type="button" className="absolute inset-y-0 right-0 grid w-12 place-items-center text-txt2" aria-label={show ? 'Hide password' : 'Show password'} aria-pressed={show} onClick={() => setShow(!show)}>
+        <button type="button" className="absolute inset-y-0 right-0 grid w-12 place-items-center text-ink" aria-label={show ? 'Hide password' : 'Show password'} aria-pressed={show} onClick={() => setShow(!show)}>
           {show ? <EyeOff size={20} /> : <Eye size={20} />}
         </button>
       </div>
@@ -42,11 +42,11 @@ export default function Login() {
     catch (err) { setError(err as ApiError); setBusy(false); }
   }
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-sm flex-col justify-center gap-6 px-4 py-6">
+    <main className="ribbons mx-auto flex min-h-dvh w-full max-w-sm flex-col justify-center gap-6 px-4 py-6">
       <div className="flex flex-col items-center gap-2 text-center">
         <Logo className="pop h-24 w-40" />
-        <h1 className="headline mt-2 text-4xl tracking-wide">TRUTHLOOP</h1>
-        <p className="text-txt2">Private rooms for Truth or Dare.</p>
+        <h1 className="wordmark mt-2 text-[length:min(11vw,3.25rem)]">TRUTHLOOP</h1>
+        <p className="mt-3 text-lg text-txt2">Private rooms for Truth or Dare.</p>
       </div>
       <form onSubmit={submit} className="card flex flex-col gap-4">
         {error ? <Alert tone={error.code === 'account_disabled' ? 'warn' : 'danger'}>{error.message}</Alert>

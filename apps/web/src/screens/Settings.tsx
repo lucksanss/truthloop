@@ -29,7 +29,7 @@ export default function Settings() {
         </div>
         <div role="group" aria-label="Avatar color" className="flex flex-wrap gap-2">
           {AVATAR_COLORS.map((c, i) => (
-            <button type="button" key={c} aria-label={NAMES[i]} aria-pressed={c === color} onClick={() => setColor(c)} className={`size-12 rounded-full border-[3px] font-bold text-bg ${c === color ? 'border-txt' : 'border-transparent'}`} style={{ background: c }}>{c === color ? '✓' : ''}</button>
+            <button type="button" key={c} aria-label={NAMES[i]} aria-pressed={c === color} onClick={() => setColor(c)} className={`size-12 rounded-full border-[3px] font-bold text-bg ${c === color ? 'border-txt' : 'border-ink'}`} style={{ background: c }}>{c === color ? '✓' : ''}</button>
           ))}
         </div>
         {status && <Alert tone={status.ok ? 'ok' : 'danger'}>{status.text}</Alert>}
