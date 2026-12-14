@@ -42,11 +42,11 @@ export default function Login() {
     catch (err) { setError(err as ApiError); setBusy(false); }
   }
   return (
-    <main className="ribbons mx-auto flex min-h-dvh w-full max-w-sm flex-col justify-center gap-6 px-4 py-6">
-      <div className="flex flex-col items-center gap-2 text-center">
-        <Logo className="pop h-24 w-40" />
-        <h1 className="wordmark mt-2 text-[length:min(11vw,3.25rem)]">TRUTHLOOP</h1>
-        <p className="mt-3 text-lg text-txt2">Private rooms for Truth or Dare.</p>
+    <main className="ribbons mx-auto flex min-h-dvh w-full max-w-sm flex-col justify-center gap-6 px-4 py-6 lg:grid lg:max-w-5xl lg:grid-cols-[1.2fr_1fr] lg:content-center lg:items-center lg:gap-x-16 lg:gap-y-3">
+      <div className="flex flex-col items-center gap-2 text-center lg:row-span-2">
+        <Logo className="pop h-24 w-40 lg:h-40 lg:w-64" />
+        <h1 className="wordmark mt-2 text-[length:min(11vw,3.25rem)] lg:text-7xl">TRUTHLOOP</h1>
+        <p className="mt-3 text-lg text-txt2 lg:mt-6 lg:text-2xl">Private rooms for Truth or Dare.</p>
       </div>
       <form onSubmit={submit} className="card flex flex-col gap-4">
         {error ? <Alert tone={error.code === 'account_disabled' ? 'warn' : 'danger'}>{error.message}</Alert>

@@ -35,6 +35,9 @@ function Countdown({ left, deadline, label }: { left: number; deadline: number; 
   );
 }
 
+/** Keyboard shortcut hint, shown only on computers. */
+const Key = ({ k }: { k: string }) => <kbd aria-hidden className="key-hint">{k}</kbd>;
+
 const CONFETTI = Array.from({ length: 28 }, (_, i) => {
   const angle = (i / 28) * Math.PI * 2, far = 70 + ((i * 37) % 70);
   return { '--x': `${Math.round(Math.cos(angle) * far)}px`, '--y': `${Math.round(Math.sin(angle) * far)}px`, '--r': `${(i * 97) % 540}deg`, '--c': ['#2ff5c0', '#ff4fa3', '#ffd93d', '#ff9a2e'][i % 4] } as React.CSSProperties;
@@ -45,7 +48,7 @@ function Seat({ role, person, spinning, speaking, active, picking }: { role: 'Qu
   return (
     <section aria-label={role} data-active={active} className={`seat flex min-w-0 flex-1 flex-col items-center gap-2.5 slab rounded-[28px] border-[3px] border-ink px-1.5 py-4 sm:p-6 ${asker ? 'bg-accent' : 'bg-amber'}`}>
       <span className="font-display text-lg">{role}</span>
-      <span className="relative grid size-20 place-items-center min-[380px]:size-28 sm:size-36">
+      <span className="seat-face relative grid size-20 place-items-center min-[380px]:size-28 sm:size-36">
         {/* Round solid ring for the asker, soft square dashed ring for the answerer. */}
         <span aria-hidden className={`absolute inset-0 border-[3px] ${asker ? 'rounded-full border-ink' : 'rounded-[32%] border-dashed border-ink'} ${spinning ? 'ring-spin' : ''}`} />
         {/* A new key per face restarts the animation: whirling while picking, a thump when it stops. */}
@@ -111,7 +114,7 @@ export default function Game({ room, meId, offset, speaking, act }: { room: Room
 
   const primary = 'glint btn-primary min-h-13 min-w-48 flex-1 max-w-80';
   return (
-    <div data-testid="game" data-phase={room.phase} data-round={room.completedRounds} className="flex shrink-0 grow flex-col gap-4">
+    <div data-testid="game" data-fit data-phase={room.phase} data-round={room.completedRounds} className="flex shrink-0 grow flex-col gap-4">
       <ol aria-label="Turn progress" className="flex gap-1">
         {Array.from({ length: 8 }, (_, i) => <li key={i} aria-label={`Step ${i + 1}${i === step ? ' (current)' : ''}`} className={`h-2.5 flex-1 rounded-full border-2 border-ink transition-colors duration-500 ${i < step ? 'bg-pink' : i === step ? 'bg-sun step-now' : 'bg-s3'}`} />)}
       </ol>
@@ -131,8 +134,8 @@ export default function Game({ room, meId, offset, speaking, act }: { room: Room
           {choice && ['ASKING_LIVE', 'RESPONDING', 'CONFIRMING'].includes(phase) && <span key={choice} className={`flip font-display rounded-full border-[3px] border-ink px-6 py-1.5 text-2xl text-ink shadow-[0_5px_0_var(--color-ink)] ${choice === 'truth' ? 'bg-accent' : 'bg-pink'}`}>{choice === 'truth' ? 'Truth' : 'Dare'}{room.turn?.autoDare ? ' · time ran out' : ' chosen'}</span>}
           {!paused && <div className="flex w-full flex-wrap justify-center gap-3">
             {phase === 'CHOOSING' && isA && <>
-              <button className="pick btn font-display min-h-24 flex-1 flex-col !rounded-[28px] bg-accent text-3xl text-ink" disabled={busy || room.truthBlocked} onClick={() => void run({ type: 'choose', choice: 'truth' })}><MessageCircleQuestion size={34} />Truth</button>
-              <button className="pick btn font-display min-h-24 flex-1 flex-col !rounded-[28px] bg-pink text-3xl text-ink" disabled={busy} onClick={() => void run({ type: 'choose', choice: 'dare' })}><Zap size={34} />Dare</button>
+              <button className="pick pick-card btn font-display min-h-24 flex-1 flex-col !rounded-[28px] bg-accent text-3xl text-ink" disabled={busy || room.truthBlocked} onClick={() => void run({ type: 'choose', choice: 'truth' })}><MessageCircleQuestion size={34} />Truth<Key k="T" /></button>
+              <button className="pick pick-card btn font-display min-h-24 flex-1 flex-col !rounded-[28px] bg-pink text-3xl text-ink" disabled={busy} onClick={() => void run({ type: 'choose', choice: 'dare' })}><Zap size={34} />Dare<Key k="D" /></button>
               {room.truthBlocked && <p className="w-full text-center text-[13px] text-warn">Two truths in a row. This one is a dare.</p>}
             </>}
             {phase === 'ASKING_LIVE' && isQ && <button className={primary} disabled={busy} onClick={() => void run({ type: 'asked' })}>I have asked it</button>}

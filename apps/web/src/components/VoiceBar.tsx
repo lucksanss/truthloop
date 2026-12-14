@@ -9,8 +9,8 @@ export default function VoiceBar({ voice, unread, onChat }: { voice: Voice; unre
   const [devices, setDevices] = useState(false);
   const on = voice.state === 'connected' || voice.state === 'reconnecting';
   return (
-    <footer aria-label="Voice controls" className="bar safe-b shrink-0 border-t-[3px] px-3 pt-2.5">
-      <p role="status" className={`mb-1.5 text-center text-[13px] ${voice.error || voice.micBlocked || voice.state === 'lost' ? 'text-warn' : 'text-txt3'}`}>
+    <footer aria-label="Voice controls" className="bar safe-b shrink-0 border-t-[3px] px-3 pt-2.5 lg:flex lg:items-center lg:justify-center lg:gap-6">
+      <p role="status" className={`mb-1.5 text-center text-[13px] lg:mb-0 ${voice.error || voice.micBlocked || voice.state === 'lost' ? 'text-warn' : 'text-txt3'}`}>
         {voice.error || (voice.micBlocked ? 'Microphone blocked. Allow it in your browser settings; you can still listen.' : LABEL[voice.state])}
         {voice.needsTap && <button className="btn-secondary ml-2" onClick={voice.unlock}>Tap to enable sound</button>}
       </p>

@@ -163,16 +163,17 @@ function Lobby({ room, meId, voice, act, select }: { room: RoomView; meId: strin
   const allReady = connected.length >= 2 && connected.every((m) => m.ready);
   const copy = (what: string, text: string) => void navigator.clipboard.writeText(text).then(() => setCopied(what), () => setCopied(''));
   return (
-    <div data-testid="lobby" className="mx-auto flex w-full max-w-4xl flex-col gap-4">
-      <div className="flex flex-col gap-4 md:flex-row md:items-start">
-        <section aria-label="Invite" className="slab card flex flex-col items-center gap-3 !bg-pink md:w-72">
+    <div data-testid="lobby" className="mx-auto flex w-full max-w-5xl flex-col gap-4 lg:my-auto">
+      <div className="flex flex-col gap-4 md:flex-row md:items-start lg:gap-6">
+        <section aria-label="Invite" className="slab card flex flex-col items-center gap-3 !bg-pink md:w-72 lg:!p-4">
           <span className="text-[13px] text-txt3">Room code</span>
           <strong data-testid="code" className="font-display whitespace-nowrap text-3xl">{[...room.code].map((c, i) => <span key={i} className={`tile mx-[3px] w-10 rounded-xl border-[3px] border-ink py-1 text-center shadow-[0_4px_0_var(--color-ink)] ${['bg-sun', 'bg-accent', 'bg-cream'][i % 3]}`} style={{ animationDelay: `${i * 70}ms` }}>{c}</span>)}</strong>
-          {qr && <img src={qr} alt="QR code for the invite link" width={148} height={148} className="rounded-xl" />}
+          {qr && <img src={qr} alt="QR code for the invite link" width={148} height={148} className="rounded-xl lg:size-[clamp(6rem,17vh,12rem)]" />}
           <div className="flex w-full gap-2"><button className="btn-secondary flex-1" onClick={() => copy('code', room.code)}>{copied === 'code' ? '✓ Copied' : 'Copy code'}</button><button className="btn-secondary flex-1" onClick={() => copy('link', invite)}>{copied === 'link' ? '✓ Copied' : 'Copy link'}</button></div>
           <span className="w-full text-center font-mono text-[13px] break-all text-txt3">{invite}</span>
         </section>
-        <ul aria-label="Players" className="flex min-w-0 flex-1 flex-col gap-2">
+        <div className="flex min-w-0 flex-1 flex-col gap-3">
+        <ul aria-label="Players" className="flex flex-col gap-2 xl:grid xl:grid-cols-2 xl:gap-3">
           {room.members.map((m) => (
             <li key={m.userId} className="seat-in"><button onClick={() => select(m.userId)} className="flex w-full items-center gap-3 rounded-2xl border-[3px] border-ink bg-s2 px-3 py-2.5 text-left shadow-[0_5px_0_var(--color-ink)]">
               <span className={m.ready ? 'bob' : ''}><Avatar name={m.name} color={m.color} /></span>
@@ -183,17 +184,18 @@ function Lobby({ room, meId, voice, act, select }: { room: RoomView; meId: strin
           ))}
           {room.members.length < room.maxPlayers && <li className="rounded-2xl border-[3px] border-dashed border-line2 p-3 text-center text-txt3">{room.maxPlayers - room.members.length} open seats</li>}
         </ul>
-      </div>
       {host && <section aria-label="Host controls" className="card flex flex-wrap items-center gap-2 !p-4">
         <span className="basis-full text-txt2 sm:basis-0 sm:grow">Host controls · {room.roundLimit ? `${room.roundLimit} rounds` : 'Endless'}</span>
         <button className="btn-secondary" onClick={() => setSettings(true)}>Room settings</button>
         <button className="btn-secondary" aria-pressed={room.locked} onClick={() => void act({ type: 'lock', locked: !room.locked })}>{room.locked ? 'Unlock room' : 'Lock room'}</button>
       </section>}
       <p className="text-center text-[13px] text-txt3">Keep it kind. Anyone can sit out or leave at any time, with no penalty.</p>
-      <div className="flex flex-wrap gap-2">
+      <div className="sticky -bottom-3 z-10 -mx-1 flex flex-wrap gap-2 bg-bg/90 px-1 py-2 sm:-bottom-6">
         <button className="btn-secondary min-h-13 flex-1" aria-pressed={mine?.ready} onClick={() => void act({ type: 'ready', ready: !mine?.ready })}>{mine?.ready ? '✓ You’re ready' : 'I’m ready'}</button>
         {host ? <button className="glint btn-primary min-h-13 flex-1" disabled={!allReady} onClick={() => void act({ type: 'start' })}>{allReady ? 'Start game' : 'Waiting for everyone'}</button>
           : <p className="flex min-h-13 flex-1 items-center justify-center text-txt3">The host starts the game.</p>}
+      </div>
+        </div>
       </div>
       {settings && <Dialog title="Room settings" onClose={() => setSettings(false)}>
         <RoomForm initial={{ name: room.name, maxPlayers: room.maxPlayers, comfort: room.comfort, roundLimit: room.roundLimit, privacy: room.privacy }} submitLabel="Save settings" onSubmit={async (s) => { if (await act({ type: 'settings', settings: s })) setSettings(false); }} />

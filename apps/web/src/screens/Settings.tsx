@@ -20,9 +20,9 @@ export default function Settings() {
   }
   const check = 'flex min-h-11 items-center gap-3';
   return (
-    <main className="page">
-      <Back /><h1 className="text-3xl">Settings</h1>
-      <form onSubmit={save} className="card flex flex-col gap-4">
+    <main className="page lg:grid lg:max-w-4xl lg:grid-cols-2 lg:items-start">
+      <div className="flex flex-col gap-2 lg:col-span-2"><Back /><h1 className="text-3xl lg:text-4xl">Settings</h1></div>
+      <form onSubmit={save} className="card flex flex-col gap-4 lg:row-span-3">
         <h2 className="text-lg">Profile</h2>
         <div className="flex items-center gap-4"><Avatar name={name} color={color} size={64} />
           <label className="min-w-0 flex-1 font-semibold">Display name<input className="field mt-1.5 font-normal" value={name} onChange={(e) => setName(e.target.value)} required maxLength={20} /></label>

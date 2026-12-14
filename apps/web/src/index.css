@@ -43,6 +43,24 @@
 }
 .font-display { font-weight: 400 !important; }
 
+/* Computers: everything in a turn must fit without scrolling, so size it from the window height. */
+.key-hint { display: none; }
+@media (min-width: 1024px) and (hover: hover) {
+  .key-hint { display: inline-block; font: 600 0.8rem var(--font-sans); border: 2px solid var(--color-ink); border-radius: 6px; padding: 0 7px; background: #fff6e6aa; }
+}
+@media (min-width: 1024px) {
+  [data-fit] { justify-content: center; gap: min(1.5rem, 2vh); }
+  [data-fit] .stage { flex-grow: 0; gap: min(1.5rem, 1.8vh); }
+  [data-fit] h1 { font-size: clamp(2rem, 6vh, 3.75rem); }
+  [data-fit] h1 + p { margin-top: 0.25rem; }
+  [data-fit] .seat { padding-block: min(1.5rem, 1.6vh); gap: min(0.625rem, 0.8vh); }
+  [data-fit] .seat-face { width: clamp(5rem, 17vh, 11rem); height: clamp(5rem, 17vh, 11rem); }
+  [data-fit] .pick-card { min-height: clamp(3.5rem, 11vh, 7rem); flex-direction: row; gap: 0.75rem; }
+}
+/* Big monitors: scale the whole interface up. */
+@media (min-width: 1600px) and (min-height: 900px) { html { font-size: 112.5%; } }
+.lift:hover { translate: 0 -4px; }
+
 /* Slow lava-lamp blobs behind every screen. Pseudo-elements, so they never affect layout. */
 body::before { content: ''; position: fixed; inset: -20%; z-index: -1; pointer-events: none;
   background:
@@ -60,6 +78,8 @@ body::before { content: ''; position: fixed; inset: -20%; z-index: -1; pointer-e
 .ribbons::before { top: 6%; rotate: -7deg; background: var(--color-sun); animation: tape 14s linear infinite; }
 .ribbons::after { bottom: 4%; rotate: 6deg; background: var(--color-accent); animation: tape 18s linear infinite reverse; }
 @keyframes tape { from { text-indent: 0; } to { text-indent: -20rem; } }
+
+@media (min-width: 1024px) { .ribbons::before { top: 1%; rotate: -2.5deg; } .ribbons::after { bottom: 1%; rotate: 2.5deg; } }
 
 .wordmark { color: var(--color-sun); text-shadow: 0.05em 0.05em 0 var(--color-pink), 0.11em 0.11em 0 var(--color-ink); rotate: -3deg; }
 
