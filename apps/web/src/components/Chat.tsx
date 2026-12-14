@@ -15,7 +15,7 @@ export default function Chat({ messages, send, onClose }: { messages: Outgoing[]
       <ul role="log" className="flex flex-1 flex-col gap-3 overflow-y-auto p-4">
         {messages.length === 0 && <li className="m-auto text-center text-txt3"><strong className="text-txt">No messages yet</strong><br />Use chat for side notes. The game happens in voice.</li>}
         {messages.map((m) => (
-          <li key={`${m.senderId}:${m.clientId}`} className="flex gap-2.5">
+          <li key={`${m.senderId}:${m.clientId}`} className="bubble flex gap-2.5">
             <Avatar name={m.senderName} color={m.color} size={28} />
             <div className="min-w-0"><span className="font-semibold">{m.senderName}</span> <time className="text-xs text-txt3">{new Date(m.createdAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</time>
               <p className={`break-words whitespace-pre-wrap ${m.status === 'sending' ? 'text-txt3' : 'text-txt2'}`}>{m.text}</p>

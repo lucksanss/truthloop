@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import './motion.css';
 
 @theme {
   --color-bg: #0b0d0e; --color-s1: #121516; --color-s2: #181c1e; --color-s3: #252b2d; --color-line: #30383b; --color-line2: #66726d;

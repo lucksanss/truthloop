@@ -4,7 +4,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import type { MemberView, RoomView } from '@truthloop/shared';
 import Chat from '../components/Chat';
 import Game from '../components/Game';
-import { Alert, Avatar, Dialog } from '../components/ui';
+import { Alert, Avatar, Dialog, Logo } from '../components/ui';
 import VoiceBar from '../components/VoiceBar';
 import { api } from '../lib/api';
 import { useAuth } from '../lib/auth';
@@ -91,7 +91,7 @@ function RoomInner({ roomId }: { roomId: string }) {
         <main className="flex min-w-0 flex-1 flex-col overflow-y-auto p-3 sm:p-6">
           {inLobby ? <Lobby room={room} meId={me!.id} voice={voice} act={act} select={setSelected} />
             : finished ? (
-              <div data-testid="finished" className="m-auto flex max-w-md flex-col items-center gap-4 text-center"><h1 className="text-3xl">That’s a wrap</h1><p className="text-txt2">{room.completedRounds} rounds completed.</p>
+              <div data-testid="finished" className="m-auto flex max-w-md flex-col items-center gap-4 text-center"><Logo className="pop h-20 w-32" /><h1 className="headline text-4xl">That’s a wrap</h1><p className="text-txt2">{room.completedRounds} rounds completed.</p>
                 {host ? <button className="btn-primary" onClick={() => void act({ type: 'backToLobby' })}>Back to lobby</button> : <p className="text-txt3">Waiting for the host.</p>}</div>
             ) : <Game room={room} meId={me!.id} offset={offset} speaking={voice.speaking} act={act} />}
           {host && !inLobby && !finished && <button className="btn-ghost mx-auto lg:hidden" onClick={() => void act({ type: 'end' })}>End game</button>}
@@ -167,18 +167,18 @@ function Lobby({ room, meId, voice, act, select }: { room: RoomView; meId: strin
       <div className="flex flex-col gap-4 md:flex-row md:items-start">
         <section aria-label="Invite" className="card flex flex-col items-center gap-3 md:w-72">
           <span className="text-[13px] text-txt3">Room code</span>
-          <strong data-testid="code" className="font-mono text-4xl tracking-[0.18em]">{room.code}</strong>
+          <strong data-testid="code" className="font-mono text-4xl tracking-[0.18em]">{[...room.code].map((c, i) => <span key={i} className="tile" style={{ animationDelay: `${i * 70}ms` }}>{c}</span>)}</strong>
           {qr && <img src={qr} alt="QR code for the invite link" width={148} height={148} className="rounded-xl" />}
           <div className="flex w-full gap-2"><button className="btn-secondary flex-1" onClick={() => copy('code', room.code)}>{copied === 'code' ? '✓ Copied' : 'Copy code'}</button><button className="btn-secondary flex-1" onClick={() => copy('link', invite)}>{copied === 'link' ? '✓ Copied' : 'Copy link'}</button></div>
           <span className="w-full text-center font-mono text-[13px] break-all text-txt3">{invite}</span>
         </section>
         <ul aria-label="Players" className="flex min-w-0 flex-1 flex-col gap-2">
           {room.members.map((m) => (
-            <li key={m.userId}><button onClick={() => select(m.userId)} className="flex w-full items-center gap-3 rounded-2xl border border-white/8 bg-s1 px-3 py-2.5 text-left">
-              <Avatar name={m.name} color={m.color} />
+            <li key={m.userId} className="seat-in"><button onClick={() => select(m.userId)} className="flex w-full items-center gap-3 rounded-2xl border border-white/8 bg-s1 px-3 py-2.5 text-left">
+              <span className={m.ready ? 'bob' : ''}><Avatar name={m.name} color={m.color} /></span>
               <span className="min-w-0 flex-1"><strong className="block truncate">{m.name}{m.userId === meId ? ' (you)' : ''}{m.isHost && <span className="ml-2 rounded-full border border-warn px-2 text-xs text-warn">Host</span>}</strong>
                 <span className="text-[13px] text-txt3">{!m.connected ? 'Reconnecting…' : voice.inVoice.includes(m.userId) ? (voice.speaking.includes(m.userId) ? 'Speaking' : 'In voice') : 'Connected'}</span></span>
-              <span className={`text-[13px] font-bold ${m.ready ? 'text-accent-text' : 'text-warn'}`}>{m.ready ? '✓ Ready' : 'Not ready'}</span>
+              <span key={String(m.ready)} className={`text-[13px] font-bold ${m.ready ? 'stamp text-accent-text' : 'text-warn'}`}>{m.ready ? '✓ Ready' : 'Not ready'}</span>
             </button></li>
           ))}
           {room.members.length < room.maxPlayers && <li className="rounded-2xl border border-dashed border-line p-3 text-center text-txt3">{room.maxPlayers - room.members.length} open seats</li>}
@@ -192,7 +192,7 @@ function Lobby({ room, meId, voice, act, select }: { room: RoomView; meId: strin
       <p className="text-center text-[13px] text-txt3">Keep it kind. Anyone can sit out or leave at any time, with no penalty.</p>
       <div className="flex flex-wrap gap-2">
         <button className="btn-secondary min-h-13 flex-1 border-accent" aria-pressed={mine?.ready} onClick={() => void act({ type: 'ready', ready: !mine?.ready })}>{mine?.ready ? '✓ You’re ready' : 'I’m ready'}</button>
-        {host ? <button className="btn-primary min-h-13 flex-1" disabled={!allReady} onClick={() => void act({ type: 'start' })}>{allReady ? 'Start game' : 'Waiting for everyone'}</button>
+        {host ? <button className="glint btn-primary min-h-13 flex-1" disabled={!allReady} onClick={() => void act({ type: 'start' })}>{allReady ? 'Start game' : 'Waiting for everyone'}</button>
           : <p className="flex min-h-13 flex-1 items-center justify-center text-txt3">The host starts the game.</p>}
       </div>
       {settings && <Dialog title="Room settings" onClose={() => setSettings(false)}>

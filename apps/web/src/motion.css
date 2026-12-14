@@ -1,0 +1,75 @@
+/* Motion. Everything here ends in the element's normal state, so reduced motion (index.css) just shows it. */
+
+/* The loop: a light that keeps travelling round the infinity path. */
+.loop-track { opacity: 0.18; }
+.loop-comet { stroke-dasharray: 22 78; animation: loop-run 2.4s linear infinite; filter: drop-shadow(0 0 2px currentColor); }
+.loop-comet.second { animation-delay: -1.2s; color: var(--color-amber); }
+@keyframes loop-run { to { stroke-dashoffset: -100; } }
+
+/* Buttons squash when pressed. */
+.btn, [class*='btn-'] { transition: transform 0.18s cubic-bezier(0.3, 1.8, 0.5, 1), filter 0.15s; }
+.btn:active:enabled, [class*='btn-']:active:enabled, a[class*='btn-']:active { transform: scale(0.94); }
+.glint:enabled { position: relative; overflow: hidden; }
+.glint:enabled::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, #fff9 50%, transparent 65%); translate: -100% 0; animation: glint 2.6s ease-in-out infinite; pointer-events: none; }
+@keyframes glint { 55%, 100% { translate: 100% 0; } }
+
+.pop { animation: pop 0.5s cubic-bezier(0.25, 1.7, 0.45, 1) backwards; }
+@keyframes pop { from { transform: scale(0.4); opacity: 0; } }
+.pop-late { animation: pop 0.5s 0.12s cubic-bezier(0.25, 1.7, 0.45, 1) backwards; }
+.stamp { animation: stamp 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) backwards; }
+@keyframes stamp { from { transform: scale(2.2) rotate(-14deg); opacity: 0; } }
+.headline { animation: headline 0.45s cubic-bezier(0.2, 1.3, 0.4, 1) backwards; }
+@keyframes headline { from { transform: translateY(14px) scale(0.92); opacity: 0; filter: blur(6px); } }
+
+/* Faces whirl past while the spotlight is choosing, then land. */
+.reel { animation: reel 0.14s linear backwards; }
+@keyframes reel { from { transform: translateY(-38%) scaleY(1.25); opacity: 0.35; filter: blur(2px); } }
+.landed { animation: landed 0.6s cubic-bezier(0.2, 1.9, 0.4, 1) backwards; }
+@keyframes landed { from { transform: scale(1.45); } }
+.shock { position: absolute; inset: 0; border-radius: 50%; border: 3px solid currentColor; opacity: 0; pointer-events: none; animation: shock 0.7s ease-out; }
+@keyframes shock { from { transform: scale(0.8); opacity: 0.9; } to { transform: scale(1.35); opacity: 0; } }
+
+/* Stage lights follow whoever is in focus: green for the asker (left), amber for the answerer (right). */
+.stage { position: relative; isolation: isolate; }
+.stage::before, .stage::after { content: ''; position: absolute; z-index: -1; top: 0; bottom: 0; width: 75%; opacity: 0; transition: opacity 0.6s; pointer-events: none; }
+.stage::before { left: 0; background: radial-gradient(closest-side, #34c98a40, transparent); }
+.stage::after { right: 0; background: radial-gradient(closest-side, #e8b36b40, transparent); }
+.stage[data-focus='q']::before, .stage[data-focus='a']::after, .stage[data-focus='both']::before, .stage[data-focus='both']::after { opacity: 1; animation: breathe 3s ease-in-out infinite; }
+@keyframes breathe { 50% { transform: scale(1.12); } }
+
+.seat { transition: transform 0.45s cubic-bezier(0.25, 1.6, 0.45, 1), opacity 0.3s, box-shadow 0.45s, border-color 0.3s; }
+.seat[data-active='true'] { transform: translateY(-6px); box-shadow: 0 18px 40px -18px currentColor; }
+.seat[data-active='false'] { opacity: 0.62; transform: scale(0.96); }
+
+.step-now { animation: step-now 1.2s ease-in-out infinite; }
+@keyframes step-now { 50% { opacity: 0.35; } }
+
+/* Countdown ring. */
+.ring-time { transition: stroke-dashoffset 0.1s linear, stroke 0.3s; }
+.urgent { animation: urgent 0.5s ease-in-out infinite; }
+@keyframes urgent { 50% { transform: scale(1.14); } }
+
+/* Truth and Dare are dealt like two cards. */
+.pick { --tilt: -3deg; transform: rotate(var(--tilt)); animation: deal 0.5s cubic-bezier(0.2, 1.5, 0.4, 1) backwards; transition: transform 0.2s, box-shadow 0.2s; }
+.pick + .pick { --tilt: 3deg; animation-delay: 0.08s; }
+.pick:enabled:hover { transform: rotate(0deg) translateY(-6px); box-shadow: 0 14px 30px -12px currentColor; }
+.pick:enabled:active { transform: scale(0.95); }
+@keyframes deal { from { transform: translateY(70px) rotate(calc(var(--tilt) * 6)) scale(0.6); opacity: 0; } }
+.pick svg { animation: wiggle 2.2s ease-in-out infinite; }
+@keyframes wiggle { 0%, 70%, 100% { transform: rotate(0); } 76% { transform: rotate(-14deg) scale(1.2); } 84% { transform: rotate(12deg) scale(1.2); } 92% { transform: rotate(-6deg); } }
+.flip { animation: flip 0.6s cubic-bezier(0.2, 1.3, 0.4, 1) backwards; }
+@keyframes flip { from { transform: perspective(400px) rotateX(-95deg) scale(1.3); opacity: 0; } }
+
+/* Round complete. */
+.burst { position: relative; height: 0; width: 0; align-self: center; }
+.burst i { position: absolute; width: 9px; height: 14px; border-radius: 3px; background: var(--c); opacity: 0; animation: burst 1.3s cubic-bezier(0.15, 0.8, 0.35, 1) forwards; }
+@keyframes burst { 0% { transform: translate(0, 0); opacity: 1; } 70% { opacity: 1; } 100% { transform: translate(var(--x), var(--y)) rotate(var(--r)); opacity: 0; } }
+
+/* Lobby and everywhere else. */
+.bob { animation: bob 2.8s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(-4px) rotate(4deg); } }
+.tile { display: inline-block; animation: flip 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) backwards; }
+.seat-in { animation: seat-in 0.55s cubic-bezier(0.2, 1.5, 0.4, 1) backwards; }
+@keyframes seat-in { from { transform: scale(0.85) translateY(16px); opacity: 0; } }
+dialog[open] { animation: seat-in 0.35s cubic-bezier(0.2, 1.3, 0.4, 1); }
+.bubble { animation: pop 0.35s cubic-bezier(0.25, 1.5, 0.45, 1) backwards; transform-origin: bottom left; }

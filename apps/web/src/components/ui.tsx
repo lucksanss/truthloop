@@ -2,10 +2,13 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { ChevronLeft } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
+const LOOP = 'M12 12c-2-2.5-3-4-5-4a4 4 0 0 0 0 8c2 0 3-1.5 5-4s3-4 5-4a4 4 0 0 1 0 8c-2 0-3-1.5-5-4';
 export function Logo({ className = 'h-8 w-12' }: { className?: string }) {
   return (
-    <svg viewBox="0 4 24 16" fill="none" stroke="#34C98A" strokeWidth="1.8" strokeLinecap="round" aria-hidden className={className}>
-      <path d="M12 12c-2-2.5-3-4-5-4a4 4 0 0 0 0 8c2 0 3-1.5 5-4s3-4 5-4a4 4 0 0 1 0 8c-2 0-3-1.5-5-4" />
+    <svg viewBox="0 4 24 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden className={`overflow-visible text-accent ${className}`}>
+      <path className="loop-track" d={LOOP} />
+      <path className="loop-comet" d={LOOP} pathLength={100} />
+      <path className="loop-comet second" d={LOOP} pathLength={100} />
     </svg>
   );
 }

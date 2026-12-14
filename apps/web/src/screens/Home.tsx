@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { LogOut, Shield } from 'lucide-react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import type { RoomSettings } from '@truthloop/shared';
-import { Alert, Avatar, Back } from '../components/ui';
+import { Alert, Avatar, Back, Logo } from '../components/ui';
 import { api, ApiError } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { rememberRoom } from '../lib/useRoom';
@@ -23,12 +23,13 @@ export function Home() {
       <main className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-8">
         {denied && <Alert tone="warn">That page is for admins.</Alert>}
         <div>
-          <h1 className="text-3xl sm:text-4xl">Ready when your friends are, {me!.displayName}.</h1>
+          <Logo className="pop mb-5 h-16 w-28" />
+          <h1 className="headline text-4xl leading-tight sm:text-5xl">Ready when your friends are, {me!.displayName}.</h1>
           <p className="mt-2 text-txt2">Start a private room or enter a code someone sent you.</p>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
-          <section className="card flex flex-col gap-3 border-accent/40"><h2 className="text-xl">Create a private room</h2><p className="flex-1 text-txt2">Choose the size, comfort level and length. You’ll be the host.</p><Link to="/game/create" className="btn-primary">Create room</Link></section>
-          <section className="card flex flex-col gap-3"><h2 className="text-xl">Join with a code</h2><p className="flex-1 text-txt2">Six characters, from your host’s invite.</p><Link to="/join" className="btn-secondary min-h-12">Enter code</Link></section>
+          <section className="seat-in card flex flex-col gap-3 border-accent bg-accent-soft"><h2 className="text-xl">Create a private room</h2><p className="flex-1 text-txt2">Choose the size, comfort level and length. You’ll be the host.</p><Link to="/game/create" className="btn-primary">Create room</Link></section>
+          <section className="seat-in card flex flex-col gap-3 [animation-delay:90ms]"><h2 className="text-xl">Join with a code</h2><p className="flex-1 text-txt2">Six characters, from your host’s invite.</p><Link to="/join" className="btn-secondary min-h-12">Enter code</Link></section>
         </div>
         {rooms.length > 0 && (
           <section>

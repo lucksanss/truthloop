@@ -44,8 +44,8 @@ export default function Login() {
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-sm flex-col justify-center gap-6 px-4 py-6">
       <div className="flex flex-col items-center gap-2 text-center">
-        <Logo className="h-12 w-20" />
-        <h1 className="text-3xl tracking-wide">TRUTHLOOP</h1>
+        <Logo className="pop h-24 w-40" />
+        <h1 className="headline mt-2 text-4xl tracking-wide">TRUTHLOOP</h1>
         <p className="text-txt2">Private rooms for Truth or Dare.</p>
       </div>
       <form onSubmit={submit} className="card flex flex-col gap-4">
