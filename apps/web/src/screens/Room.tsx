@@ -46,12 +46,12 @@ function RoomInner({ roomId }: { roomId: string }) {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const blocker = link === 'removed' ? ['Not in this room', error, 'Back home'] : link === 'replaced' ? ['Open somewhere else', 'This room is now active in another tab or device.', 'Use it here'] : link === 'waiting' ? ['Waiting for the host', 'The host needs to let you in.', 'Cancel'] : null;
+  const blocker = link === 'removed' ? ['Not in this room', error, 'Back home'] : link === 'replaced' ? ['Open somewhere else', 'This room is now active in another tab or device.', 'Use it here'] : link === 'waiting' ? ['Host-ku wait pannunga', 'Host ungala ulla anuppanum.', 'Cancel'] : null;
   if (blocker) return (
     <main className="page items-center pt-20 text-center"><h1 className="text-3xl">{blocker[0]}</h1><p role="status" className="text-txt2">{blocker[1]}</p>
       <button className="btn-primary" onClick={() => (link === 'replaced' ? reconnect() : go('/game'))}>{blocker[2]}</button></main>
   );
-  if (!room) return <main className="page pt-20 text-center"><p role="status" className="text-txt2">{link === 'reconnecting' ? 'Reconnecting…' : 'Joining room…'}</p></main>;
+  if (!room) return <main className="page pt-20 text-center"><p role="status" className="text-txt2">{link === 'reconnecting' ? 'Reconnect aagudhu...' : 'Room-ku join aagudhu...'}</p></main>;
 
   const host = room.hostId === me!.id;
   const mine = room.members.find((m) => m.userId === me!.id);
@@ -64,7 +64,7 @@ function RoomInner({ roomId }: { roomId: string }) {
           <div className="font-display truncate text-lg text-sun">{room.name}</div>
           <div className="truncate text-[13px] text-txt3">{inLobby ? 'Lobby' : finished ? 'Finished' : `Round ${room.completedRounds + 1}${room.roundLimit ? ` of ${room.roundLimit}` : ''}`} · {room.code} · <span className="capitalize">{room.comfort}</span></div>
         </div>
-        <span role="status" className={`flex items-center gap-1.5 text-[13px] ${link === 'online' ? 'text-txt2' : 'text-warn'}`}><span className={`size-2 rounded-full ${link === 'online' ? 'bg-accent' : 'bg-warn'}`} /><span className="max-[479px]:sr-only">{link === 'online' ? 'Connected' : 'Reconnecting…'}</span></span>
+        <span role="status" className={`flex items-center gap-1.5 text-[13px] ${link === 'online' ? 'text-txt2' : 'text-warn'}`}><span className={`size-2 rounded-full ${link === 'online' ? 'bg-accent' : 'bg-warn'}`} /><span className="max-[479px]:sr-only">{link === 'online' ? 'Connected' : 'Reconnect aagudhu...'}</span></span>
         {!inLobby && <button className="btn-ghost px-2 text-[13px]" aria-pressed={mine?.sittingOut} onClick={() => void act({ type: 'sitOut', sittingOut: !mine?.sittingOut })}>{mine?.sittingOut ? 'Play again' : 'Sit out'}</button>}
         <button className="btn-secondary px-3 text-[13px]" onClick={() => setLeaving(true)}>Leave</button>
       </header>
@@ -85,16 +85,16 @@ function RoomInner({ roomId }: { roomId: string }) {
         {!inLobby && <aside aria-label="Players" className="hidden w-56 shrink-0 flex-col gap-1.5 overflow-y-auto border-r border-s3 p-3 lg:flex">
           <h2 className="px-1 text-[13px] text-txt3">Players · {room.members.length} of {room.maxPlayers}</h2>
           {room.members.map((m) => <PlayerButton key={m.userId} m={m} room={room} voice={voice} onClick={() => setSelected(m.userId)} />)}
-          {host && !finished && <button className="btn-ghost mt-auto" onClick={() => void act({ type: 'end' })}>End game</button>}
+          {host && !finished && <button className="btn-ghost mt-auto" onClick={() => void act({ type: 'end' })}>End Game</button>}
         </aside>}
 
         <main className="flex min-w-0 flex-1 flex-col overflow-y-auto p-3 sm:p-6">
           {inLobby ? <Lobby room={room} meId={me!.id} voice={voice} act={act} select={setSelected} />
             : finished ? (
-              <div data-testid="finished" className="m-auto flex max-w-md flex-col items-center gap-4 text-center"><Logo className="pop h-20 w-32" /><h1 className="headline text-4xl">That’s a wrap</h1><p className="text-txt2">{room.completedRounds} rounds completed.</p>
-                {host ? <button className="btn-primary" onClick={() => void act({ type: 'backToLobby' })}>Back to lobby</button> : <p className="text-txt3">Waiting for the host.</p>}</div>
+              <div data-testid="finished" className="m-auto flex max-w-md flex-col items-center gap-4 text-center"><Logo className="pop h-20 w-32" /><h1 className="headline text-4xl">Game mudinjiduchu. Thanks for playing!</h1><p className="text-txt2">{room.completedRounds} rounds completed.</p>
+                {host ? <button className="btn-primary" onClick={() => void act({ type: 'backToLobby' })}>Back to lobby</button> : <p className="text-txt3">Host-ku wait pannunga.</p>}</div>
             ) : <Game room={room} meId={me!.id} offset={offset} speaking={voice.speaking} act={act} />}
-          {host && !inLobby && !finished && <button className="btn-ghost mx-auto lg:hidden" onClick={() => void act({ type: 'end' })}>End game</button>}
+          {host && !inLobby && !finished && <button className="btn-ghost mx-auto lg:hidden" onClick={() => void act({ type: 'end' })}>End Game</button>}
         </main>
         {chat && <Chat messages={messages} send={(t, c) => void send(t, c)} onClose={() => setChat(false)} />}
       </div>
@@ -110,7 +110,7 @@ function RoomInner({ roomId }: { roomId: string }) {
 
 function PlayerButton({ m, room, voice, compact, onClick }: { m: MemberView; room: RoomView; voice: Voice; compact?: boolean; onClick(): void }) {
   const role = room.turn && room.phase !== 'SELECT_QUESTIONER' ? (room.turn.questionerId === m.userId ? 'Questioner' : room.turn.answererId === m.userId ? 'Answerer' : '') : '';
-  const tag = !m.connected ? 'Reconnecting…' : m.sittingOut ? 'Sitting out' : m.waiting ? 'Joins next round' : role || (voice.inVoice.includes(m.userId) ? 'In voice' : 'Connected');
+  const tag = !m.connected ? 'Reconnect aagudhu...' : m.sittingOut ? 'Sitting out' : m.waiting ? 'Joins next round' : role || (voice.inVoice.includes(m.userId) ? 'In voice' : 'Connected');
   const ring = role === 'Questioner' ? 'ring-2 ring-accent' : role === 'Answerer' ? 'ring-2 ring-amber' : voice.speaking.includes(m.userId) ? 'ring-2 ring-txt' : '';
   return (
     <button onClick={onClick} aria-label={`${m.name}, ${tag}`} className={`flex rounded-xl ${compact ? 'min-w-11 flex-col items-center gap-0.5' : 'w-full items-center gap-2.5 p-2 text-left hover:bg-s2'} ${m.connected ? '' : 'opacity-60'}`}>
@@ -178,8 +178,8 @@ function Lobby({ room, meId, voice, act, select }: { room: RoomView; meId: strin
             <li key={m.userId} className="seat-in"><button onClick={() => select(m.userId)} className="flex w-full items-center gap-3 rounded-2xl border-[3px] border-ink bg-s2 px-3 py-2.5 text-left shadow-[0_5px_0_var(--color-ink)]">
               <span className={m.ready ? 'bob' : ''}><Avatar name={m.name} color={m.color} /></span>
               <span className="min-w-0 flex-1"><strong className="block truncate">{m.name}{m.userId === meId ? ' (you)' : ''}{m.isHost && <span className="ml-2 rounded-full border border-warn px-2 text-xs text-warn">Host</span>}</strong>
-                <span className="text-[13px] text-txt3">{!m.connected ? 'Reconnecting…' : voice.inVoice.includes(m.userId) ? (voice.speaking.includes(m.userId) ? 'Speaking' : 'In voice') : 'Connected'}</span></span>
-              <span key={String(m.ready)} className={`text-[13px] font-bold ${m.ready ? 'stamp text-accent-text' : 'text-warn'}`}>{m.ready ? '✓ Ready' : 'Not ready'}</span>
+                <span className="text-[13px] text-txt3">{!m.connected ? 'Reconnect aagudhu...' : voice.inVoice.includes(m.userId) ? (voice.speaking.includes(m.userId) ? 'Speaking' : 'In voice') : 'Connected'}</span></span>
+              <span key={String(m.ready)} className={`text-[13px] font-bold ${m.ready ? 'stamp text-accent-text' : 'text-warn'}`}>{m.ready ? '✓ Ready' : 'Not Ready'}</span>
             </button></li>
           ))}
           {room.members.length < room.maxPlayers && <li className="rounded-2xl border-[3px] border-dashed border-line2 p-3 text-center text-txt3">{room.maxPlayers - room.members.length} open seats</li>}
@@ -187,13 +187,13 @@ function Lobby({ room, meId, voice, act, select }: { room: RoomView; meId: strin
       {host && <section aria-label="Host controls" className="card flex flex-wrap items-center gap-2 !p-4">
         <span className="basis-full text-txt2 sm:basis-0 sm:grow">Host controls · {room.roundLimit ? `${room.roundLimit} rounds` : 'Endless'}</span>
         <button className="btn-secondary" onClick={() => setSettings(true)}>Room settings</button>
-        <button className="btn-secondary" aria-pressed={room.locked} onClick={() => void act({ type: 'lock', locked: !room.locked })}>{room.locked ? 'Unlock room' : 'Lock room'}</button>
+        <button className="btn-secondary" aria-pressed={room.locked} onClick={() => void act({ type: 'lock', locked: !room.locked })}>{room.locked ? 'Unlock Room' : 'Lock Room'}</button>
       </section>}
       <p className="text-center text-[13px] text-txt3">Keep it kind. Anyone can sit out or leave at any time, with no penalty.</p>
       <div className="sticky -bottom-3 z-10 -mx-1 flex flex-wrap gap-2 bg-bg/90 px-1 py-2 sm:-bottom-6">
         <button className="btn-secondary min-h-13 flex-1" aria-pressed={mine?.ready} onClick={() => void act({ type: 'ready', ready: !mine?.ready })}>{mine?.ready ? '✓ You’re ready' : 'I’m ready'}</button>
-        {host ? <button className="glint btn-primary min-h-13 flex-1" disabled={!allReady} onClick={() => void act({ type: 'start' })}>{allReady ? 'Start game' : 'Waiting for everyone'}</button>
-          : <p className="flex min-h-13 flex-1 items-center justify-center text-txt3">The host starts the game.</p>}
+        {host ? <button className="glint btn-primary min-h-13 flex-1" disabled={!allReady} onClick={() => void act({ type: 'start' })}>{allReady ? 'Start Game' : 'Ellarum ready aagura varai wait pannunga'}</button>
+          : <p className="flex min-h-13 flex-1 items-center justify-center text-txt3">Host game start panna wait pannunga.</p>}
       </div>
         </div>
       </div>

@@ -13,13 +13,13 @@ export default function Chat({ messages, send, onClose }: { messages: Outgoing[]
       <div className="flex items-center justify-between border-b border-s3 pl-4"><h2 className="flex min-h-14 items-center text-base">Room chat</h2>
         <button className="btn-ghost xl:hidden" aria-label="Close chat" onClick={onClose}><X size={20} /></button></div>
       <ul role="log" className="flex flex-1 flex-col gap-3 overflow-y-auto p-4">
-        {messages.length === 0 && <li className="m-auto text-center text-txt3"><strong className="text-txt">No messages yet</strong><br />Use chat for side notes. The game happens in voice.</li>}
+        {messages.length === 0 && <li className="m-auto text-center text-txt3"><strong className="text-txt">Chat empty-ah irukku.</strong><br />First message send pannunga! Game voice-la nadakkum.</li>}
         {messages.map((m) => (
           <li key={`${m.senderId}:${m.clientId}`} className="bubble flex gap-2.5">
             <Avatar name={m.senderName} color={m.color} size={28} />
             <div className="min-w-0"><span className="font-semibold">{m.senderName}</span> <time className="text-xs text-txt3">{new Date(m.createdAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</time>
               <p className={`break-words whitespace-pre-wrap ${m.status === 'sending' ? 'text-txt3' : 'text-txt2'}`}>{m.text}</p>
-              {m.status === 'failed' && <button className="btn-secondary border-danger text-danger" onClick={() => send(m.text, m.clientId)}>Not sent · Retry</button>}
+              {m.status === 'failed' && <button className="btn-secondary border-danger text-danger" onClick={() => send(m.text, m.clientId)}>Message send aagala. Retry pannunga.</button>}
             </div>
           </li>
         ))}

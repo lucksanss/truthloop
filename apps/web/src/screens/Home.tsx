@@ -18,22 +18,22 @@ export function Home() {
         <span className="font-display flex-1 text-xl text-sun">TRUTHLOOP</span>
         {me!.role === 'admin' && <Link to="/admin" className="btn-ghost" aria-label="Admin"><Shield size={20} /></Link>}
         <Link to="/settings" aria-label="Profile and settings" className="rounded-full"><Avatar name={me!.displayName} color={me!.color} size={44} /></Link>
-        <button className="btn-secondary w-11 px-0" aria-label="Log out" onClick={() => void logout()}><LogOut size={20} /></button>
+        <button className="btn-secondary w-11 px-0" aria-label="Logout" onClick={() => void logout()}><LogOut size={20} /></button>
       </header>
       <main className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-8 lg:grid lg:max-w-6xl lg:grid-cols-2 lg:content-center lg:items-center lg:gap-x-14 lg:px-8 lg:min-h-[calc(100dvh-4rem)]">
         {denied && <div className="lg:col-span-2"><Alert tone="warn">That page is for admins.</Alert></div>}
         <div>
           <Logo className="pop mb-5 h-16 w-28 lg:h-28 lg:w-48" />
-          <h1 className="headline text-4xl leading-tight sm:text-5xl lg:text-6xl">Ready when your friends are, {me!.displayName}.</h1>
-          <p className="mt-2 text-txt2">Start a private room or enter a code someone sent you.</p>
+          <h1 className="headline text-4xl leading-tight sm:text-5xl lg:text-6xl">Game-ku ready ah, {me!.displayName}?</h1>
+          <p className="mt-2 text-txt2">New room create pannalama? Illa room code enter panni join pannunga.</p>
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 lg:gap-6">
-          <section className="lift seat-in slab card flex -rotate-1 flex-col gap-3 !bg-accent"><h2 className="text-2xl">Create a private room</h2><p className="flex-1 text-txt2">Choose the size, comfort level and length. You’ll be the host.</p><Link to="/game/create" className="btn-primary">Create room</Link></section>
-          <section className="lift seat-in slab card flex rotate-1 flex-col gap-3 !bg-sun [animation-delay:90ms]"><h2 className="text-2xl">Join with a code</h2><p className="flex-1 text-txt2">Six characters, from your host’s invite.</p><Link to="/join" className="btn-primary">Enter code</Link></section>
+          <section className="lift seat-in slab card flex -rotate-1 flex-col gap-3 !bg-accent"><h2 className="text-2xl">New room create pannalama?</h2><p className="flex-1 text-txt2">Choose the size, comfort level and length. You’ll be the host.</p><Link to="/game/create" className="btn-primary">Create Room</Link></section>
+          <section className="lift seat-in slab card flex rotate-1 flex-col gap-3 !bg-sun [animation-delay:90ms]"><h2 className="text-2xl">Room code enter panni join pannunga.</h2><p className="flex-1 text-txt2">Room code six characters irukkanum.</p><Link to="/join" className="btn-primary">Enter code</Link></section>
         </div>
         {rooms.length > 0 && (
           <section className="lg:col-span-2">
-            <h2 className="mb-2 text-base text-txt3">Your open rooms</h2>
+            <h2 className="mb-2 text-base text-txt3">Unga open rooms</h2>
             {rooms.map((r) => (
               <div key={r.id} className="card mb-3 flex items-center gap-3 !p-3">
                 <div className="min-w-0 flex-1"><div className="truncate font-semibold">{r.name}</div><div className="text-[13px] text-txt3">{r.code} · {r.players} players</div></div>
@@ -96,14 +96,14 @@ export function CreateRoom() {
   const go = useNavigate();
   return (
     <main className="page lg:min-h-dvh lg:max-w-4xl lg:justify-center">
-      <Back /><h1 className="text-3xl lg:text-4xl">Create room</h1>
-      <RoomForm initial={{ name: 'Friday Circle', maxPlayers: 8, comfort: 'party', roundLimit: 10, privacy: 'code' }} submitLabel="Create room"
+      <Back /><h1 className="text-3xl lg:text-4xl">Create Room</h1>
+      <RoomForm initial={{ name: 'Friday Circle', maxPlayers: 8, comfort: 'party', roundLimit: 10, privacy: 'code' }} submitLabel="Create Room"
         onSubmit={async (s) => { const r = await api<{ id: string; code: string }>('/rooms', 'POST', s); rememberRoom(r.id, r.code); go(`/room/${r.id}`); }} />
     </main>
   );
 }
 
-const JOIN_TITLES: Record<string, string> = { invalid_code: 'No room with that code', full: 'That room is full', unavailable: 'Room unavailable', locked: 'Room locked', banned: 'You can’t join this room' };
+const JOIN_TITLES: Record<string, string> = { invalid_code: 'Room code invalid. Check pannitu try pannunga.', full: 'Indha room full aayiduchu.', unavailable: 'Room available illa.', locked: 'Host room-ah lock pannitaar.', banned: 'You can’t join this room' };
 
 export function JoinRoom() {
   const go = useNavigate();
@@ -118,14 +118,14 @@ export function JoinRoom() {
   }
   return (
     <main className="page max-w-md lg:min-h-dvh lg:justify-center">
-      <Back /><h1 className="text-3xl">Join room</h1>
+      <Back /><h1 className="text-3xl">Join Room</h1>
       <form onSubmit={submit} className="flex flex-col gap-4">
         <label className="flex flex-col gap-2 font-semibold">Room code
           <input className="field h-[72px] text-center font-mono !text-3xl font-bold tracking-[0.3em]" value={code} maxLength={6} autoComplete="off" autoCapitalize="characters" aria-invalid={!!error}
             onChange={(e) => { setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '')); setError(null); }} />
         </label>
         {error && <Alert tone={error.code === 'full' ? 'warn' : 'danger'}><strong>{JOIN_TITLES[error.code] ?? 'Could not join'}</strong><div className="text-txt2">{error.message}</div></Alert>}
-        <button className="btn-primary" disabled={code.length !== 6 || busy}>{busy ? 'Joining…' : 'Join room'}</button>
+        <button className="btn-primary" disabled={code.length !== 6 || busy}>{busy ? 'Join aagudhu...' : 'Join Room'}</button>
       </form>
     </main>
   );

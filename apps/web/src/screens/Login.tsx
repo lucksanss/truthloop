@@ -22,8 +22,8 @@ export function PasswordField({ label, value, onChange, autoComplete, invalid }:
 }
 
 const NOTICES: Record<string, [string, 'warn' | 'info']> = {
-  session_expired: ['Your session expired. Sign in again.', 'info'],
-  account_disabled: ['This account is disabled. Ask your host.', 'warn'],
+  session_expired: ['Session expire aayiduchu. Marubadiyum login pannunga.', 'info'],
+  account_disabled: ['Ungal account ippo disabled-la irukku. Admin-ah contact pannunga.', 'warn'],
 };
 
 export default function Login() {
@@ -46,7 +46,7 @@ export default function Login() {
       <div className="flex flex-col items-center gap-2 text-center lg:row-span-2">
         <Logo className="pop h-24 w-40 lg:h-40 lg:w-64" />
         <h1 className="wordmark mt-2 text-[length:min(11vw,3.25rem)] lg:text-7xl">TRUTHLOOP</h1>
-        <p className="mt-3 text-lg text-txt2 lg:mt-6 lg:text-2xl">Private rooms for Truth or Dare.</p>
+        <p className="mt-3 text-lg text-txt2 lg:mt-6 lg:text-2xl">Vanakkam! TRUTHLOOP-ku welcome.</p>
       </div>
       <form onSubmit={submit} className="card flex flex-col gap-4">
         {error ? <Alert tone={error.code === 'account_disabled' ? 'warn' : 'danger'}>{error.message}</Alert>
@@ -55,9 +55,9 @@ export default function Login() {
           <input className="field font-normal" value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" autoCapitalize="none" required maxLength={20} aria-invalid={error?.code === 'invalid_credentials'} />
         </label>
         <PasswordField label="Password" value={password} onChange={setPassword} autoComplete="current-password" invalid={error?.code === 'invalid_credentials'} />
-        <button className="btn-primary" disabled={busy}>{busy ? 'Signing in…' : 'Log in'}</button>
+        <button className="btn-primary" disabled={busy}>{busy ? 'Login aagudhu...' : 'Login'}</button>
       </form>
-      <p className="text-center text-[13px] text-txt3">No sign-up here. Your host creates your account.</p>
+      <p className="text-center text-[13px] text-txt3">Sign-up illa. Unga host account create pannuvaaru.</p>
     </main>
   );
 }
@@ -74,15 +74,15 @@ export function ChangePassword() {
   }
   return (
     <main className="page">
-      <h1 className="text-3xl">Set your password</h1>
-      <p className="text-txt2">Replace the temporary password before you play.</p>
+      <h1 className="text-3xl">First login! Unga password-ah change pannunga.</h1>
+      <p className="text-txt2">Game-ku munnaadi temporary password-ah maathunga.</p>
       <form onSubmit={submit} className="card flex flex-col gap-4">
         {error && <Alert>{error}</Alert>}
         <PasswordField label="Temporary password" value={current} onChange={setCurrent} autoComplete="current-password" />
         <PasswordField label="New password" value={next} onChange={setNext} autoComplete="new-password" />
         <p className="text-[13px] text-txt3">At least 10 characters.</p>
         <button className="btn-primary">Save password</button>
-        <button type="button" className="btn-ghost" onClick={() => void logout()}>Log out</button>
+        <button type="button" className="btn-ghost" onClick={() => void logout()}>Logout</button>
       </form>
     </main>
   );

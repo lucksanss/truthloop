@@ -3,7 +3,7 @@ import { useState } from 'react';
 import type { Voice } from '../lib/useVoice';
 import { Dialog } from './ui';
 
-const LABEL = { off: 'Not in voice', connecting: 'Connecting…', connected: 'Voice connected', reconnecting: 'Reconnecting voice…', lost: 'Voice connection lost' };
+const LABEL = { off: 'Voice-la illa', connecting: 'Voice connect aagudhu...', connected: 'Voice connected.', reconnecting: 'Voice reconnect aagudhu...', lost: 'Voice connection lost' };
 
 export default function VoiceBar({ voice, unread, onChat }: { voice: Voice; unread: number; onChat(): void }) {
   const [devices, setDevices] = useState(false);
@@ -12,14 +12,14 @@ export default function VoiceBar({ voice, unread, onChat }: { voice: Voice; unre
     <footer aria-label="Voice controls" className="bar safe-b shrink-0 border-t-[3px] px-3 pt-2.5 lg:flex lg:items-center lg:justify-center lg:gap-6">
       <p role="status" className={`mb-1.5 text-center text-[13px] lg:mb-0 ${voice.error || voice.micBlocked || voice.state === 'lost' ? 'text-warn' : 'text-txt3'}`}>
         {voice.error || (voice.micBlocked ? 'Microphone blocked. Allow it in your browser settings; you can still listen.' : LABEL[voice.state])}
-        {voice.needsTap && <button className="btn-secondary ml-2" onClick={voice.unlock}>Tap to enable sound</button>}
+        {voice.needsTap && <button className="btn-secondary ml-2" onClick={voice.unlock}>Sound on pannunga</button>}
       </p>
       <div className="flex items-center justify-center gap-2">
         <button className={`btn h-12 ${on && voice.muted ? 'bg-danger text-ink' : 'bg-cream text-ink'}`} disabled={!on} aria-pressed={on && voice.muted} onClick={voice.toggleMute}>
           {voice.muted ? <MicOff size={20} /> : <Mic size={20} />}<span className="max-[359px]:sr-only">{voice.muted ? 'Unmute' : 'Mute'}</span>
         </button>
         <button className="btn-secondary h-12" disabled={voice.state === 'connecting'} onClick={() => (on ? voice.leave() : void voice.join())}>
-          <Headphones size={20} />{on ? 'Leave voice' : voice.state === 'lost' ? 'Rejoin voice' : 'Join voice'}
+          <Headphones size={20} />{on ? 'Leave Voice' : voice.state === 'lost' ? 'Rejoin Voice' : 'Join Voice'}
         </button>
         {on && <button className="btn-secondary h-12 w-12 px-0" aria-label="Audio devices" onClick={() => setDevices(true)}><Settings2 size={20} /></button>}
         <button className="btn-secondary relative h-12 min-w-12" aria-label={`Chat${unread ? `, ${unread} unread` : ''}`} onClick={onChat}>

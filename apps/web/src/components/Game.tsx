@@ -57,7 +57,7 @@ function Seat({ role, person, spinning, speaking, active, picking }: { role: 'Qu
       </span>
       <span className="w-full truncate text-center text-lg font-bold text-txt" data-testid={role.toLowerCase()}>{person?.name ?? '…'}</span>
       <span className="flex min-h-5 items-center gap-1.5 text-[13px] font-semibold">
-        {speaking ? <><span aria-hidden className="bars flex h-4 items-center gap-0.5"><span /><span /><span /></span>Speaking</> : person && !person.connected ? <span>Reconnecting…</span> : null}
+        {speaking ? <><span aria-hidden className="bars flex h-4 items-center gap-0.5"><span /><span /><span /></span>Speaking</> : person && !person.connected ? <span>Reconnect aagudhu...</span> : null}
       </span>
     </section>
   );
@@ -88,13 +88,13 @@ export default function Game({ room, meId, offset, speaking, act }: { room: Room
 
   const qn = q?.name ?? 'The Questioner', an = a?.name ?? 'The Answerer', choice = room.turn?.choice ?? '';
   const titles: Partial<Record<Phase, [string, string]>> = {
-    SELECT_QUESTIONER: ['Choosing who asks', 'The spotlight is moving.'],
-    SELECT_ANSWERER: ['Choosing who answers', `${qn} asks. Now someone else.`],
-    CHOOSING: isA ? [`${an}, truth or dare?`, `Your pick. ${qn} asks once you choose.`] : [`${an} is choosing`, 'Truth or Dare is their call.'],
+    SELECT_QUESTIONER: ['First Questioner select aaguraar...', 'Spotlight suthikittu irukku...'],
+    SELECT_ANSWERER: ['Next Answerer select aaguraar...', `${qn} asks. Now someone else.`],
+    CHOOSING: isA ? [`${an}, truth or dare?`, `Your pick. ${qn} asks once you choose.`] : [`${an} is choosing`, 'Truth ah Dare ah? Avanga choice.'],
     ASKING_LIVE: isQ ? [`${qn}, ask it out loud`, `Say your ${choice} in voice chat. Nothing is written for you.`] : [`${qn} is asking`, `Listen in. ${isA ? 'You answer' : `${an} answers`} next.`],
-    RESPONDING: isA ? ['Your turn to answer', 'Answer out loud, then mark your turn done.'] : [`${an} is answering`, 'Listening live.'],
-    CONFIRMING: isQ ? [`Did ${an} finish?`, 'Only you, the Questioner, can confirm.'] : ['Marked done', `Waiting for ${qn} to confirm.`],
-    ROUND_END: room.lastOutcome === 'cancelled' ? ['Round skipped', 'It doesn’t count. Next one shortly.'] : ['Round complete', 'Next round starts shortly.'],
+    RESPONDING: isA ? ['Un turn vandhuduchu!', 'Answer complete pannitu Done press pannunga.'] : [`${an} is answering`, 'Listening live.'],
+    CONFIRMING: isQ ? [`Did ${an} finish?`, 'Questioner, completion confirm pannunga.'] : ['Marked done', `Waiting for ${qn} to confirm.`],
+    ROUND_END: room.lastOutcome === 'cancelled' ? ['Round skipped', 'It doesn’t count. Next one shortly.'] : ['Round complete!', 'Next round start aagudhu...'],
   };
   const [title, sub] = titles[phase] ?? ['', ''];
   const step = phase === 'CONFIRMING' && isA ? 5 : STEP[phase] ?? 0;
@@ -121,7 +121,7 @@ export default function Game({ room, meId, offset, speaking, act }: { room: Room
       <div className="stage flex grow flex-col items-center justify-center gap-3 sm:gap-7" data-focus={paused ? 'none' : ['SELECT_QUESTIONER', 'ASKING_LIVE', 'CONFIRMING'].includes(phase) ? 'q' : phase === 'ROUND_END' ? 'both' : 'a'}>
         <div aria-live="assertive" className="max-w-xl text-center">
           <h1 key={`${phase}-${paused}`} className="headline text-3xl leading-tight sm:text-6xl">{paused ? 'Game paused' : title}</h1>
-          <p className="mt-2 text-txt2">{paused ? (room.pauseReason === 'players' ? 'Waiting for at least two players.' : 'The host paused. The turn resumes where it stopped.') : sub}</p>
+          <p className="mt-2 text-txt2">{paused ? (room.pauseReason === 'players' ? 'Waiting for at least two players.' : 'Game paused. Host resume panna wait pannunga.') : sub}</p>
         </div>
         <div className="relative flex w-full max-w-2xl items-stretch gap-2 sm:gap-8">
           <span aria-hidden className="absolute top-1/2 left-1/2 z-10 grid size-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-[3px] border-ink bg-bg"><Logo className="h-5 w-7" /></span>
@@ -147,7 +147,7 @@ export default function Game({ room, meId, offset, speaking, act }: { room: Room
           </div>}
           {me?.waiting && <p className="text-txt3">You’ll join from the next round.</p>}
           {host && <div className="flex flex-wrap justify-center gap-2">
-            {paused ? <button className="btn-primary" onClick={() => void run({ type: 'resume' })}>Resume game</button> : <button className="btn-ghost" onClick={() => void run({ type: 'pause' })}>Pause</button>}
+            {paused ? <button className="btn-primary" onClick={() => void run({ type: 'resume' })}>Resume</button> : <button className="btn-ghost" onClick={() => void run({ type: 'pause' })}>Pause</button>}
             {!paused && phase !== 'ROUND_END' && <button className="btn-ghost" onClick={() => void run({ type: 'skip' })}>Skip turn</button>}
           </div>}
         </div>

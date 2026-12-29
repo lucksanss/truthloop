@@ -6,7 +6,7 @@ const password = (n: string) => `${n}-password-12345`;
 async function signIn(page: Page, username: string, pass: string) {
   await page.getByLabel('Username').fill(username);
   await page.getByLabel('Password', { exact: true }).fill(pass);
-  await page.getByRole('button', { name: 'Log in' }).click();
+  await page.getByRole('button', { name: 'Login' }).click();
 }
 async function setPassword(page: Page, current: string, next: string) {
   await page.getByLabel('Temporary password', { exact: true }).fill(current);
@@ -56,7 +56,7 @@ async function newPlayer(browser: Browser, name: string, temp: string): Promise<
   await page.goto('/login');
   await signIn(page, name.toLowerCase(), temp);
   await setPassword(page, temp, password(name));
-  await expect(page.getByRole('heading', { name: /Ready when/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Game-ku ready/ })).toBeVisible();
   return { name, context, page, password: password(name) };
 }
 
@@ -91,20 +91,20 @@ test('host creates accounts, three players share a game, reconnect and chat', as
   await noOverflow(ann.page, 'home');
 
   // Create and join
-  await ann.page.getByRole('link', { name: 'Create room' }).click();
+  await ann.page.getByRole('link', { name: 'Create Room' }).click();
   await noOverflow(ann.page, 'create');
-  await ann.page.getByRole('button', { name: 'Create room' }).click();
+  await ann.page.getByRole('button', { name: 'Create Room' }).click();
   const code = await ann.page.getByTestId('code').innerText();
   expect(code).toMatch(/^[A-Z2-9]{6}$/);
   await bob.page.getByRole('link', { name: 'Enter code' }).click();
   await bob.page.getByLabel('Room code').fill(code);
-  await bob.page.getByRole('button', { name: 'Join room' }).click();
+  await bob.page.getByRole('button', { name: 'Join Room' }).click();
   await cat.page.goto(`/join/${code}`);
-  await cat.page.getByRole('button', { name: 'Join room' }).click();
+  await cat.page.getByRole('button', { name: 'Join Room' }).click();
   for (const p of players) await expect(p.page.getByRole('list', { name: 'Players' }).getByRole('button')).toHaveCount(3);
 
   // Voice needs an explicit tap and failing to connect does not break the game.
-  await ann.page.getByRole('button', { name: 'Join voice' }).click();
+  await ann.page.getByRole('button', { name: 'Join Voice' }).click();
   await expect(ann.page.getByText('Voice couldn’t connect')).toBeVisible({ timeout: 30_000 });
 
   // Chat
@@ -118,7 +118,7 @@ test('host creates accounts, three players share a game, reconnect and chat', as
 
   await noOverflow(cat.page, 'lobby');
   for (const p of players) await p.page.getByRole('button', { name: 'I’m ready' }).click();
-  await ann.page.getByRole('button', { name: 'Start game' }).click();
+  await ann.page.getByRole('button', { name: 'Start Game' }).click();
 
   // Spotlight and five synchronized rounds, with a disconnect in the middle.
   await expect(game(bob)).toHaveAttribute('data-phase', /SELECT/);
@@ -129,10 +129,10 @@ test('host creates accounts, three players share a game, reconnect and chat', as
       for (const p of players) await expect(game(p)).toHaveAttribute('data-phase', 'CHOOSING', { timeout: 15_000 });
       const room = cat.page.url();
       await cat.page.close();
-      await expect(ann.page.getByRole('button', { name: 'Cat, Reconnecting…' })).toBeVisible();
+      await expect(ann.page.getByRole('button', { name: 'Cat, Reconnect aagudhu...' })).toBeVisible();
       cat.page = await cat.context.newPage();
       await cat.page.goto(room);
-      await expect(ann.page.getByRole('button', { name: 'Cat, Reconnecting…' })).toHaveCount(0);
+      await expect(ann.page.getByRole('button', { name: 'Cat, Reconnect aagudhu...' })).toHaveCount(0);
     }
     await playTurn(players, round, 'Dare');
   }
@@ -142,7 +142,7 @@ test('host creates accounts, three players share a game, reconnect and chat', as
   await ann.page.getByRole('button', { name: 'Pause' }).click();
   for (const p of players) await expect(game(p)).toHaveAttribute('data-phase', 'PAUSED');
   await noOverflow(bob.page, 'paused');
-  await ann.page.getByRole('button', { name: 'Resume game' }).click();
+  await ann.page.getByRole('button', { name: 'Resume' }).click();
   await expect(game(bob)).toHaveAttribute('data-phase', 'CHOOSING');
 
   // Duplicate tab takes control.
@@ -166,17 +166,17 @@ test('a third consecutive truth is refused', async ({ browser }) => {
     const page = await context.newPage();
     await page.goto('/login');
     await signIn(page, name.toLowerCase(), password(name));
-    await expect(page.getByRole('heading', { name: /Ready when/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Game-ku ready/ })).toBeVisible();
     players.push({ name, context, page, password: password(name) });
   }
   const [ann, bob] = players as [Player, Player];
   await ann.page.goto('/game/create');
-  await ann.page.getByRole('button', { name: 'Create room' }).click();
+  await ann.page.getByRole('button', { name: 'Create Room' }).click();
   const code = await ann.page.getByTestId('code').innerText();
   await bob.page.goto(`/join/${code}`);
-  await bob.page.getByRole('button', { name: 'Join room' }).click();
+  await bob.page.getByRole('button', { name: 'Join Room' }).click();
   for (const p of players) await p.page.getByRole('button', { name: 'I’m ready' }).click();
-  await ann.page.getByRole('button', { name: 'Start game' }).click();
+  await ann.page.getByRole('button', { name: 'Start Game' }).click();
 
   const truths: Record<string, number> = { Ann: 0, Bob: 0 };
   for (let round = 1; round <= 5; round++) {
@@ -193,9 +193,9 @@ test('installs a service worker that caches only static files', async ({ browser
   await page.goto('/login');
   await page.evaluate(() => navigator.serviceWorker.ready);
   await signIn(page, 'ann', password('Ann'));
-  await expect(page.getByRole('heading', { name: /Ready when/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Game-ku ready/ })).toBeVisible();
   await page.reload();
-  await expect(page.getByRole('heading', { name: /Ready when/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Game-ku ready/ })).toBeVisible();
   const cached = await page.evaluate(async () => (await Promise.all((await caches.keys()).map(async (k) => (await (await caches.open(k)).keys()).map((r) => new URL(r.url).pathname)))).flat());
   expect(cached).toContain('/index.html');
   expect(cached.filter((p) => p.startsWith('/api'))).toEqual([]);

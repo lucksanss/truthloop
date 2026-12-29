@@ -90,7 +90,7 @@ function AdminDialog({ modal, onClose, onDone, show, reload }: { modal: Modal; o
       if (modal.type === 'create') {
         const r = await api<{ password: string; user: AdminUser }>('/admin/users', 'POST', body);
         await reload(); show({ type: 'password', password: r.password, username: r.user.username });
-      } else if (modal.type === 'edit') { await api(`/admin/users/${target!.id}`, 'PATCH', body); onDone('Account updated'); }
+      } else if (modal.type === 'edit') { await api(`/admin/users/${target!.id}`, 'PATCH', body); onDone('User details update aayiduchu.'); }
       else if (modal.type === 'reset') { const r = await api<{ password: string }>(`/admin/users/${target!.id}/reset-password`, 'POST', {}); show({ type: 'password', password: r.password, username: target!.username }); }
       else if (modal.type === 'disable') { await api(`/admin/users/${target!.id}`, 'PATCH', { status: target!.status === 'active' ? 'disabled' : 'active' }); onDone('Status updated'); }
       else if (modal.type === 'delete') { await api(`/admin/users/${target!.id}`, 'DELETE', { confirmUsername: form.confirm }); onDone('Account deleted'); }
@@ -106,7 +106,7 @@ function AdminDialog({ modal, onClose, onDone, show, reload }: { modal: Modal; o
     </Dialog>
   );
   const enabling = modal.type === 'disable' && target!.status === 'disabled';
-  const title = { create: 'Create user', edit: `Edit ${target?.username}`, reset: 'Reset password?', disable: enabling ? 'Enable account?' : 'Disable account?', delete: 'Delete account?' }[modal.type];
+  const title = { create: 'Create User', edit: `Edit ${target?.username}`, reset: 'Reset password?', disable: enabling ? 'Enable account?' : 'Disable account?', delete: 'Delete account?' }[modal.type];
   return (
     <Dialog title={title} onClose={onClose}>
       <form onSubmit={run} className="flex flex-col gap-3">

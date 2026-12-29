@@ -44,9 +44,9 @@ export default function Settings() {
       <section className="card">
         <h2 className="mb-3 text-lg">Account</h2>
         <dl className="grid grid-cols-2 gap-2"><dt className="text-txt3">Username</dt><dd>{me!.username}</dd><dt className="text-txt3">Role</dt><dd className="capitalize">{me!.role}</dd><dt className="text-txt3">Created</dt><dd>{new Date(me!.createdAt).toLocaleDateString()}</dd></dl>
-        <p className="mt-3 text-[13px] text-txt3">Forgot your password? Ask your host to reset it.</p>
+        <p className="mt-3 text-[13px] text-txt3">Password marandhuttingala? Host-kitta reset kelunga.</p>
       </section>
-      <button className="btn-secondary min-h-12" onClick={() => void logout()}>Log out</button>
+      <button className="btn-secondary min-h-12" onClick={() => void logout()}>Logout</button>
     </main>
   );
 }
