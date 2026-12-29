@@ -3,45 +3,44 @@
 
 /* Funk poster: grape paper, candy inks, fat outlines and hard shadows. */
 @theme {
-  --color-bg: #2b0b57; --color-s1: #3b1272; --color-s2: #481a86; --color-s3: #5e2ba3; --color-line: #7d49c2; --color-line2: #a678e0;
-  --color-txt: #fff6e6; --color-txt2: #ecdcff; --color-txt3: #c9aef2; --color-ink: #17042f; --color-cream: #fff6e6;
-  --color-accent: #2ff5c0; --color-accent-hover: #6bffd4; --color-accent-text: #7dffd9; --color-accent-soft: #0d5f6b; --color-on-accent: #17042f;
-  --color-pink: #ff4fa3; --color-sun: #ffd93d; --color-amber: #ff9a2e; --color-warn: #ffd93d; --color-danger: #ff7a8c; --color-info: #8fd0ff; --color-focus: #ffd93d;
-  --font-sans: 'Fredoka Variable', system-ui, sans-serif; --font-display: 'Shrikhand', 'Fredoka Variable', serif;
+  --color-bg: #15191c; --color-s1: #1c2125; --color-s2: #232a2f; --color-s3: #2d363c; --color-line: #3a454c; --color-line2: #50606a;
+  --color-txt: #e9eeec; --color-txt2: #b9c4c0; --color-txt3: #8a9894; --color-ink: #2f3a40; --color-cream: #e9eeec;
+  --color-accent: #8fbfae; --color-accent-hover: #a4cfbf; --color-accent-text: #a4cfbf; --color-accent-soft: #24342f; --color-on-accent: #10161a;
+  --color-pink: #8fbfae; --color-sun: #d8c9a3; --color-amber: #d6b48a; --color-warn: #d8c9a3; --color-danger: #e29a96; --color-info: #9bbbd6; --color-focus: #d8c9a3;
+  --font-sans: 'Fredoka Variable', system-ui, sans-serif; --font-display: 'Fredoka Variable', system-ui, sans-serif;
 }
 
 @layer base {
   html { color-scheme: dark; background: var(--color-bg); }
   body { @apply text-txt font-sans text-base antialiased; }
-  h1, h2 { font-family: var(--font-display); font-weight: 400; }
-  h1 { text-shadow: 0.07em 0.07em 0 var(--color-ink); }
+  h1, h2 { font-weight: 500; letter-spacing: -0.01em; }
   button, a, label, input, select { -webkit-tap-highlight-color: transparent; }
   button { cursor: pointer; }
   button:disabled { cursor: not-allowed; opacity: 0.5; }
   :focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
-  ::placeholder { color: #6d548f; }
+  ::placeholder { color: #6b7a76; }
 }
 
 @utility btn {
-  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full border-[3px] border-ink px-4 font-semibold shadow-[0_5px_0_var(--color-ink)] hover:brightness-110;
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-line2 px-4 font-medium hover:brightness-110;
 }
 
 @layer components {
-  .btn-primary { @apply btn min-h-12 bg-pink text-lg font-bold text-ink; }
-  .btn-secondary { @apply btn bg-cream text-ink; }
+  .btn-primary { @apply btn min-h-12 border-transparent bg-accent text-base font-semibold; color: #10161a; }
+  .btn-secondary { @apply btn bg-s2 text-txt; }
   .btn-secondary[aria-pressed='true'] { @apply bg-accent; }
   .btn-ghost { @apply btn border-transparent text-txt2 underline decoration-2 underline-offset-4 shadow-none; }
-  .btn-danger { @apply btn bg-danger font-bold text-ink; }
-  .field { @apply h-12 w-full min-w-0 rounded-2xl border-[3px] border-ink bg-cream px-3.5 text-base text-ink aria-invalid:border-danger; }
-  .card { @apply rounded-[28px] border-[3px] border-ink bg-s1 p-5 shadow-[0_8px_0_var(--color-ink)]; }
+  .btn-danger { @apply btn border-transparent bg-danger font-semibold; color: #10161a; }
+  .field { @apply h-12 w-full min-w-0 rounded-xl border border-line bg-s2 px-3.5 text-base text-txt aria-invalid:border-danger; }
+  .card { @apply rounded-2xl border border-line bg-s1 p-5; }
   /* A solid candy-coloured panel: text inside turns to ink. */
-  .slab { --color-txt: #17042f; --color-txt2: #2c1150; --color-txt3: #45246f; color: var(--color-ink); }
+  .slab { background: var(--color-s1) !important; }
   .page { @apply mx-auto flex w-full max-w-xl flex-col gap-6 px-4 py-6; }
   .bar { @apply border-ink bg-s1; }
   .safe-b { padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
   .safe-t { padding-top: env(safe-area-inset-top); }
 }
-.font-display { font-weight: 400 !important; }
+.font-display { font-weight: 500; }
 
 /* Computers: everything in a turn must fit without scrolling, so size it from the window height. */
 .key-hint { display: none; }
@@ -59,29 +58,14 @@
 }
 /* Big monitors: scale the whole interface up. */
 @media (min-width: 1600px) and (min-height: 900px) { html { font-size: 112.5%; } }
+[class*='border-ink'] { border-color: var(--color-line) !important; }
+[class*='shadow-['] { box-shadow: none !important; }
+.slab[class*='bg-'] { background: var(--color-s1) !important; }
+h1, .font-display { text-shadow: none; }
 .lift:hover { translate: 0 -4px; }
 
-/* Slow lava-lamp blobs behind every screen. Pseudo-elements, so they never affect layout. */
-body::before { content: ''; position: fixed; inset: -20%; z-index: -1; pointer-events: none;
-  background:
-    radial-gradient(38% 30% at 18% 22%, #ff4fa366, transparent 70%),
-    radial-gradient(34% 28% at 85% 35%, #ff9a2e55, transparent 70%),
-    radial-gradient(42% 32% at 30% 82%, #2ff5c040, transparent 70%),
-    radial-gradient(36% 30% at 80% 85%, #7a3bff80, transparent 70%);
-  animation: lava 16s ease-in-out infinite alternate; }
-@keyframes lava { 50% { transform: translate(5%, -4%) rotate(8deg) scale(1.08); } to { transform: translate(-6%, 5%) rotate(-7deg) scale(1.02); } }
-
-/* Scrolling party tape across the sign-in screen. */
-.ribbons::before, .ribbons::after { position: fixed; z-index: -1; left: -20vw; width: 140vw; overflow: hidden; white-space: nowrap; pointer-events: none;
-  font-family: var(--font-display); font-size: 1.5rem; padding: 6px 0; color: var(--color-ink); border-block: 3px solid var(--color-ink);
-  content: 'truth ✦ dare ✦ truth ✦ dare ✦ truth ✦ dare ✦ truth ✦ dare ✦ truth ✦ dare ✦ truth ✦ dare ✦ truth ✦ dare ✦ truth ✦ dare ✦ '; text-indent: 0; }
-.ribbons::before { top: 6%; rotate: -7deg; background: var(--color-sun); animation: tape 14s linear infinite; }
-.ribbons::after { bottom: 4%; rotate: 6deg; background: var(--color-accent); animation: tape 18s linear infinite reverse; }
-@keyframes tape { from { text-indent: 0; } to { text-indent: -20rem; } }
-
-@media (min-width: 1024px) { .ribbons::before { top: 1%; rotate: -2.5deg; } .ribbons::after { bottom: 1%; rotate: 2.5deg; } }
-
-.wordmark { color: var(--color-sun); text-shadow: 0.05em 0.05em 0 var(--color-pink), 0.11em 0.11em 0 var(--color-ink); rotate: -3deg; }
+/* Calm background. */
+.wordmark { color: var(--color-txt); font-weight: 500; letter-spacing: 0.04em; }
 
 .ring-spin { animation: spin 0.9s linear infinite; border-top-color: transparent !important; }
 .bars span { width: 4px; height: 16px; border-radius: 4px; background: currentColor; animation: pulse-bar 0.9s infinite; }
