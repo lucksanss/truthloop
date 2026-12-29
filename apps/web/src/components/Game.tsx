@@ -40,7 +40,7 @@ const Key = ({ k }: { k: string }) => <kbd aria-hidden className="key-hint">{k}<
 
 const CONFETTI = Array.from({ length: 28 }, (_, i) => {
   const angle = (i / 28) * Math.PI * 2, far = 70 + ((i * 37) % 70);
-  return { '--x': `${Math.round(Math.cos(angle) * far)}px`, '--y': `${Math.round(Math.sin(angle) * far)}px`, '--r': `${(i * 97) % 540}deg`, '--c': ['#2ff5c0', '#ff4fa3', '#ffd93d', '#ff9a2e'][i % 4] } as React.CSSProperties;
+  return { '--x': `${Math.round(Math.cos(angle) * far)}px`, '--y': `${Math.round(Math.sin(angle) * far)}px`, '--r': `${(i * 97) % 540}deg`, '--c': ['#7fcdb0', '#ee7a6d', '#e8b94c', '#e38b45'][i % 4] } as React.CSSProperties;
 });
 
 function Seat({ role, person, spinning, speaking, active, picking }: { role: 'Questioner' | 'Answerer'; person: MemberView | undefined; spinning: boolean; speaking: boolean; active: boolean; picking: boolean }) {

@@ -3,49 +3,50 @@
 
 /* Funk poster: grape paper, candy inks, fat outlines and hard shadows. */
 @theme {
-  --color-bg: #15191c; --color-s1: #1c2125; --color-s2: #232a2f; --color-s3: #2d363c; --color-line: #3a454c; --color-line2: #50606a;
-  --color-txt: #e9eeec; --color-txt2: #b9c4c0; --color-txt3: #8a9894; --color-ink: #2f3a40; --color-cream: #e9eeec;
-  --color-accent: #8fbfae; --color-accent-hover: #a4cfbf; --color-accent-text: #a4cfbf; --color-accent-soft: #24342f; --color-on-accent: #10161a;
-  --color-pink: #8fbfae; --color-sun: #d8c9a3; --color-amber: #d6b48a; --color-warn: #d8c9a3; --color-danger: #e29a96; --color-info: #9bbbd6; --color-focus: #d8c9a3;
-  --font-sans: 'Fredoka Variable', system-ui, sans-serif; --font-display: 'Fredoka Variable', system-ui, sans-serif;
+  --color-bg: #241a36; --color-s1: #302346; --color-s2: #3b2c56; --color-s3: #4a3a69; --color-line: #65528a; --color-line2: #8a76ad;
+  --color-txt: #f6ecdc; --color-txt2: #e4d8ee; --color-txt3: #b3a2c9; --color-ink: #1b1226; --color-cream: #f6ecdc;
+  --color-accent: #7fcdb0; --color-accent-hover: #95dcc2; --color-accent-text: #95dcc2; --color-accent-soft: #26453f; --color-on-accent: #1b1226;
+  --color-pink: #ee7a6d; --color-sun: #e8b94c; --color-amber: #e38b45; --color-warn: #e8b94c; --color-danger: #f0877f; --color-info: #9cc3dd; --color-focus: #e8b94c;
+  --font-sans: 'Fredoka Variable', system-ui, sans-serif; --font-display: 'Shrikhand', 'Fredoka Variable', serif;
 }
 
 @layer base {
   html { color-scheme: dark; background: var(--color-bg); }
   body { @apply text-txt font-sans text-base antialiased; }
-  h1, h2 { font-weight: 500; letter-spacing: -0.01em; }
+  h1, h2 { font-family: var(--font-display); font-weight: 400; }
+  h1 { text-shadow: 0.07em 0.07em 0 var(--color-ink); }
   button, a, label, input, select { -webkit-tap-highlight-color: transparent; }
   button { cursor: pointer; }
   button:disabled { cursor: not-allowed; opacity: 0.5; }
   :focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
-  ::placeholder { color: #6b7a76; }
+  ::placeholder { color: #7c6a96; }
 }
 
 @utility btn {
-  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-line2 px-4 font-medium hover:brightness-110;
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full border-[3px] border-ink px-4 font-semibold shadow-[0_5px_0_var(--color-ink)] hover:brightness-110;
 }
 
 @layer components {
-  .btn-primary { @apply btn min-h-12 border-transparent bg-accent text-base font-semibold; color: #10161a; }
-  .btn-secondary { @apply btn bg-s2 text-txt; }
+  .btn-primary { @apply btn min-h-12 bg-pink text-lg font-bold text-ink; }
+  .btn-secondary { @apply btn bg-cream text-ink; }
   .btn-secondary[aria-pressed='true'] { @apply bg-accent; }
   .btn-ghost { @apply btn border-transparent text-txt2 underline decoration-2 underline-offset-4 shadow-none; }
-  .btn-danger { @apply btn border-transparent bg-danger font-semibold; color: #10161a; }
-  .field { @apply h-12 w-full min-w-0 rounded-xl border border-line bg-s2 px-3.5 text-base text-txt aria-invalid:border-danger; }
-  .card { @apply rounded-2xl border border-line bg-s1 p-5; }
+  .btn-danger { @apply btn bg-danger font-bold text-ink; }
+  .field { @apply h-12 w-full min-w-0 rounded-2xl border-[3px] border-ink bg-cream px-3.5 text-base text-ink aria-invalid:border-danger; }
+  .card { @apply rounded-[28px] border-[3px] border-ink bg-s1 p-5 shadow-[0_8px_0_var(--color-ink)]; }
   /* A solid candy-coloured panel: text inside turns to ink. */
-  .slab { background: var(--color-s1) !important; }
+  .slab { --color-txt: #1b1226; --color-txt2: #2c1150; --color-txt3: #45246f; color: var(--color-ink); }
   .page { @apply mx-auto flex w-full max-w-xl flex-col gap-6 px-4 py-6; }
   .bar { @apply border-ink bg-s1; }
   .safe-b { padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
   .safe-t { padding-top: env(safe-area-inset-top); }
 }
-.font-display { font-weight: 500; }
+.font-display { font-weight: 400 !important; }
 
 /* Computers: everything in a turn must fit without scrolling, so size it from the window height. */
 .key-hint { display: none; }
 @media (min-width: 1024px) and (hover: hover) {
-  .key-hint { display: inline-block; font: 600 0.8rem var(--font-sans); border: 2px solid var(--color-ink); border-radius: 6px; padding: 0 7px; background: #fff6e6aa; }
+  .key-hint { display: inline-block; font: 600 0.8rem var(--font-sans); border: 2px solid var(--color-ink); border-radius: 6px; padding: 0 7px; background: #f6ecdcaa; }
 }
 @media (min-width: 1024px) {
   [data-fit] { justify-content: center; gap: min(1.5rem, 2vh); }
@@ -58,14 +59,29 @@
 }
 /* Big monitors: scale the whole interface up. */
 @media (min-width: 1600px) and (min-height: 900px) { html { font-size: 112.5%; } }
-[class*='border-ink'] { border-color: var(--color-line) !important; }
-[class*='shadow-['] { box-shadow: none !important; }
-.slab[class*='bg-'] { background: var(--color-s1) !important; }
-h1, .font-display { text-shadow: none; }
 .lift:hover { translate: 0 -4px; }
 
-/* Calm background. */
-.wordmark { color: var(--color-txt); font-weight: 500; letter-spacing: 0.04em; }
+/* Slow lava-lamp blobs behind every screen. Pseudo-elements, so they never affect layout. */
+body::before { content: ''; position: fixed; inset: -20%; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(38% 30% at 18% 22%, #ee7a6d66, transparent 70%),
+    radial-gradient(34% 28% at 85% 35%, #e38b4555, transparent 70%),
+    radial-gradient(42% 32% at 30% 82%, #7fcdb040, transparent 70%),
+    radial-gradient(36% 30% at 80% 85%, #6b4fa080, transparent 70%);
+  animation: lava 16s ease-in-out infinite alternate; }
+@keyframes lava { 50% { transform: translate(5%, -4%) rotate(8deg) scale(1.08); } to { transform: translate(-6%, 5%) rotate(-7deg) scale(1.02); } }
+
+/* Scrolling party tape across the sign-in screen. */
+.ribbons::before, .ribbons::after { position: fixed; z-index: -1; left: -20vw; width: 140vw; overflow: hidden; white-space: nowrap; pointer-events: none;
+  font-family: var(--font-display); font-size: 1.5rem; padding: 6px 0; color: var(--color-ink); border-block: 3px solid var(--color-ink);
+  content: 'truth ✦ dare ✦ truth ✦ dare ✦ truth ✦ dare ✦ truth ✦ dare ✦ truth ✦ dare ✦ truth ✦ dare ✦ truth ✦ dare ✦ truth ✦ dare ✦ '; text-indent: 0; }
+.ribbons::before { top: -1%; rotate: -7deg; background: var(--color-sun); animation: tape 14s linear infinite; }
+.ribbons::after { bottom: -1%; rotate: 6deg; background: var(--color-accent); animation: tape 18s linear infinite reverse; }
+@keyframes tape { from { text-indent: 0; } to { text-indent: -20rem; } }
+
+@media (min-width: 1024px) { .ribbons::before { top: 1%; rotate: -2.5deg; } .ribbons::after { bottom: 1%; rotate: 2.5deg; } }
+
+.wordmark { color: var(--color-sun); text-shadow: 0.05em 0.05em 0 var(--color-pink), 0.11em 0.11em 0 var(--color-ink); rotate: -3deg; }
 
 .ring-spin { animation: spin 0.9s linear infinite; border-top-color: transparent !important; }
 .bars span { width: 4px; height: 16px; border-radius: 4px; background: currentColor; animation: pulse-bar 0.9s infinite; }
