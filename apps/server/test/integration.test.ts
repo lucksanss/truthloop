@@ -324,6 +324,22 @@ describe('direct messages', () => {
     sockets.splice(0).forEach((x) => x.close());
   });
 
+  it('lists who is active now and tells others when they leave', async () => {
+    const [ann, bob] = [await makeUser('dm_h'), await makeUser('dm_i')];
+    const sa = await ann.socket();
+    const events: Array<{ id: string; online: boolean }> = [];
+    sa.on('presence', (e) => events.push(e));
+    expect((await bob.req('GET', '/api/active')).body.active).not.toContain(bob.id);
+    const sb = await bob.socket();
+    await until(() => events.find((e) => e.id === bob.id && e.online));
+    expect((await ann.req('GET', '/api/active')).body.active).toContain(bob.id);
+    sb.close();
+    await until(() => events.find((e) => e.id === bob.id && !e.online));
+    expect((await ann.req('GET', '/api/active')).body.active).not.toContain(bob.id);
+    expect((await new Client().req('GET', '/api/active')).status).toBe(401);
+    sockets.splice(0).forEach((x) => x.close());
+  });
+
   it('refuses yourself, blocked senders, empty text and anonymous callers', async () => {
     const [ann, bob] = [await makeUser('dm_d'), await makeUser('dm_e')];
     const sa = await ann.socket();

@@ -19,6 +19,7 @@ export function useMessages(active: string | undefined) {
   const [person, setPerson] = useState<Person | null>(null);
   const [thread, setThread] = useState<Bubble[]>([]);
   const [typing, setTyping] = useState(false);
+  const [active_, setActiveNow] = useState<Set<string>>(new Set());
   const [error, setError] = useState('');
   const typingTimer = useRef<number | undefined>(undefined);
   const lastPing = useRef(0);
@@ -49,7 +50,8 @@ export function useMessages(active: string | undefined) {
       auth: (cb) => { api<{ ticket: string }>('/socket-ticket', 'POST', {}).then((r) => cb(r), () => cb({})); },
     });
     socket.current = s;
-    s.on('connect', () => { void loadInbox(); void loadThread(); });
+    s.on('connect', () => { void loadInbox(); void loadThread(); api<{ active: string[] }>('/active').then((r) => setActiveNow(new Set(r.active)), () => {}); });
+    s.on('presence', (e: { id: string; online: boolean }) => setActiveNow((old) => { const n = new Set(old); if (e.online) n.add(e.id); else n.delete(e.id); return n; }));
     s.on('dm:message', (m: DmMessage) => {
       const other = m.from === me!.id ? m.to : m.from;
       if (other === activeRef.current) {
@@ -99,5 +101,5 @@ export function useMessages(active: string | undefined) {
     void socket.current?.timeout(3000).emitWithAck('dm:typing', { with: id }).catch(() => {});
   }, []);
 
-  return { convos, unread, person, thread, typing, error, send, retry, ping, refresh: loadInbox };
+  return { activeNow: active_, convos, unread, person, thread, typing, error, send, retry, ping, refresh: loadInbox };
 }

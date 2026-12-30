@@ -172,6 +172,9 @@ export async function createApp(env: Env) {
   });
 
   // Direct messages. Real-time delivery goes over the socket; these serve the lists and history.
+  // Who has a live connection right now (a person may have several devices).
+  const online = new Map<string, number>();
+  app.get('/api/active', player, (req: Request, res: Response) => { res.json({ active: [...online.keys()].filter((i) => i !== req.user!.id) }); });
   app.get('/api/people', player, async (req: Request, res: Response) => { res.json({ people: await dm.people(req.user!.id) }); });
   app.get('/api/dm', player, async (req: Request, res: Response) => { res.json({ conversations: await dm.inbox(req.user!.id), unread: await dm.unreadTotal(req.user!.id) }); });
   app.get('/api/dm/:id', player, async (req: Request, res: Response) => {
@@ -330,7 +333,15 @@ export async function createApp(env: Env) {
       return { message };
     });
     // Every connection of a person joins their own channel, so a message reaches all of their devices.
-    void socket.join(`user:${(socket.data.user as Me).id}`);
+    const myId = (socket.data.user as Me).id;
+    void socket.join(`user:${myId}`);
+    online.set(myId, (online.get(myId) ?? 0) + 1);
+    if (online.get(myId) === 1) io.emit('presence', { id: myId, online: true });
+    socket.on('disconnect', () => {
+      const n = (online.get(myId) ?? 1) - 1;
+      if (n > 0) { online.set(myId, n); return; }
+      online.delete(myId); io.emit('presence', { id: myId, online: false });
+    });
     on('dm:send', dmSendSchema, async ({ to, clientId, text }, user) => {
       const now = Date.now();
       while (chatTimes[0] !== undefined && chatTimes[0] < now - 5000) chatTimes.shift();

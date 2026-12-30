@@ -3,6 +3,7 @@ import { ChevronLeft, Send, SquarePen } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import type { Person } from '@truthloop/shared';
 import { Avatar } from '../components/ui';
+const Dot = () => <span aria-hidden className="absolute bottom-0 right-0 size-3.5 rounded-full border-2 border-bg bg-accent" />;
 import { api } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { useMessages, type Bubble, type Convo } from '../lib/useMessages';
@@ -21,16 +22,33 @@ const stamp = (iso: string) => {
   return `${d.toDateString() === today.toDateString() ? 'Today' : d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })}, ${clock(iso)}`;
 };
 
-function Inbox({ convos, active, onNew }: { convos: Convo[]; active?: string; onNew(): void }) {
+function ActiveNow({ people }: { people: Person[] }) {
+  if (people.length === 0) return <p className="px-4 py-3 text-[14px] text-txt3">Ippo yaarum active illa.</p>;
+  return (
+    <section aria-label="Active now" className="border-b-[3px] border-ink py-3">
+      <h2 className="px-4 pb-2 text-[14px] text-txt3">Active now</h2>
+      <ul className="flex gap-4 overflow-x-auto px-4">
+        {people.map((p) => (
+          <li key={p.id}><Link to={`/messages/${p.id}`} className="flex w-16 flex-col items-center gap-1">
+            <span className="relative"><Avatar name={p.name} color={p.color} size={52} /><Dot /></span>
+            <span className="w-full truncate text-center text-[13px]">{p.name}</span></Link></li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function Inbox({ convos, active, onNew, online, now }: { convos: Convo[]; active?: string; onNew(): void; online: Set<string>; now: Person[] }) {
   return (
     <nav aria-label="Conversations" className="flex min-h-0 flex-1 flex-col">
+      <ActiveNow people={now} />
       {convos.length === 0 && <p className="p-6 text-center text-txt2">Innum message illa. Pencil button-a thatti yaarukkavathu anuppunga.</p>}
       <ul className="min-h-0 flex-1 overflow-y-auto">
         {convos.map((c) => (
           <li key={c.id}>
             <Link to={`/messages/${c.id}`} aria-current={c.id === active ? 'page' : undefined}
               className={`flex min-h-[72px] items-center gap-3 px-4 py-2 transition-colors hover:bg-s2 ${c.id === active ? 'bg-s2' : ''}`}>
-              <Avatar name={c.name} color={c.color} size={52} />
+              <span className="relative"><Avatar name={c.name} color={c.color} size={52} />{online.has(c.id) && <Dot />}</span>
               <span className="min-w-0 flex-1">
                 <span className={`block truncate ${c.unread ? 'font-bold' : 'font-semibold'}`}>{c.name}</span>
                 <span className={`block truncate text-[14px] ${c.unread ? 'font-semibold text-txt' : 'text-txt2'}`}>{c.mine ? 'You: ' : ''}{c.text} · {ago(c.createdAt)}</span>
@@ -72,7 +90,7 @@ function Picker({ onClose }: { onClose(): void }) {
 
 function Thread({ id }: { id: string }) {
   const { me } = useAuth();
-  const { person, thread, typing, error, send, retry, ping } = useMessages(id);
+  const { person, thread, typing, error, send, retry, ping, activeNow } = useMessages(id);
   const [text, setText] = useState('');
   const end = useRef<HTMLDivElement>(null);
   useEffect(() => { end.current?.scrollIntoView({ block: 'end' }); }, [thread.length, typing]);
@@ -97,7 +115,7 @@ function Thread({ id }: { id: string }) {
     <section className="flex min-h-0 flex-1 flex-col" aria-label={person ? `Chat with ${person.name}` : 'Chat'}>
       <header className="flex min-h-16 items-center gap-3 border-b-[3px] border-ink px-3">
         <Link to="/messages" className="btn-ghost w-11 px-0 lg:hidden" aria-label="Back to messages"><ChevronLeft /></Link>
-        {person && <><Avatar name={person.name} color={person.color} size={40} /><h2 className="truncate text-lg">{person.name}</h2></>}
+        {person && <><span className="relative"><Avatar name={person.name} color={person.color} size={40} />{activeNow.has(id) && <Dot />}</span><span className="min-w-0"><h2 className="truncate text-lg leading-tight">{person.name}</h2>{activeNow.has(id) && <span className="text-[13px] text-txt2">Active now</span>}</span></>}
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3" role="log" aria-live="polite">
         {thread.length === 0 && !error && person && <p className="mt-10 text-center text-txt2">{person.name}-kitta “Hi” sollunga.</p>}
@@ -118,7 +136,10 @@ function Thread({ id }: { id: string }) {
 export default function Messages() {
   const { userId } = useParams();
   const { me } = useAuth();
-  const { convos } = useMessages(undefined);
+  const { convos, activeNow } = useMessages(undefined);
+  const [directory, setDirectory] = useState<Person[]>([]);
+  useEffect(() => { api<{ people: Person[] }>('/people').then((r) => setDirectory(r.people), () => {}); }, []);
+  const now = directory.filter((p) => activeNow.has(p.id));
   const [picking, setPicking] = useState(false);
   return (
     <main className="relative mx-auto flex h-dvh w-full max-w-6xl lg:h-[calc(100dvh-2rem)] lg:my-4 lg:overflow-hidden lg:rounded-[28px] lg:border-[3px] lg:border-ink">
@@ -128,7 +149,7 @@ export default function Messages() {
           <h1 className="flex-1 text-xl">{me!.displayName}</h1>
           <button className="btn-ghost w-11 px-0" aria-label="New message" onClick={() => setPicking(true)}><SquarePen size={22} /></button>
         </header>
-        <Inbox convos={convos} active={userId} onNew={() => setPicking(true)} />
+        <Inbox convos={convos} active={userId} onNew={() => setPicking(true)} online={activeNow} now={now} />
       </aside>
       <div className={`${userId ? 'flex' : 'hidden lg:flex'} min-h-0 min-w-0 flex-1 flex-col`}>
         {userId ? <Thread key={userId} id={userId} /> : <p className="m-auto p-6 text-center text-txt2">Oru chat select pannunga illa pudhu message anuppunga.</p>}
