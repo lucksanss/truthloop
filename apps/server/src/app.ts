@@ -10,7 +10,7 @@ import { AccessToken, RoomServiceClient, TrackSource } from 'livekit-server-sdk'
 import { Server, type Socket } from 'socket.io';
 import { z } from 'zod';
 import {
-  actionEnvelope, changePasswordSchema, chatSchema, createUserSchema, deleteUserSchema, enterSchema, joinSchema, loginSchema,
+  actionEnvelope, changePasswordSchema, chatSchema, createUserSchema, deleteUserSchema, enterSchema, joinSchema, loginSchema, loungeSchema,
   profileSchema, reportSchema, roomSettingsSchema, updateUserSchema, type Ack, type Me,
 } from '@truthloop/shared';
 import { createAccounts, HttpError } from './accounts';
@@ -18,6 +18,7 @@ import { createDb } from './db';
 import type { Env } from './env';
 import { GameError } from './game/engine';
 import { createIdentity } from './identity';
+import { createLounge, createMovie } from './lounge';
 import { createRooms } from './rooms/manager';
 
 const COOKIE = 'tl_session';
@@ -30,6 +31,8 @@ declare global {
 export async function createApp(env: Env) {
   const db = createDb(env.DATABASE_URL, env.DATABASE_CA_CERT);
   const accounts = createAccounts(db, createIdentity(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY));
+  const lounge = await createLounge(db);
+  const movie = createMovie();
   const rooms = createRooms(db, env.timings, env.ROOM_EMPTY_TTL_MS);
   const roomService = env.voice ? new RoomServiceClient(env.voice.url.replace(/^ws/, 'http'), env.voice.key, env.voice.secret) : null;
   const dropVoice = (roomId: string, userId: string) => void roomService?.removeParticipant(roomId, userId).catch(() => {});
@@ -168,6 +171,26 @@ export async function createApp(env: Env) {
     token.addGrant({ roomJoin: true, room: roomId, canPublish: true, canSubscribe: true, canPublishData: false, canPublishSources: [TrackSource.MICROPHONE] });
     res.json({ url: env.voice.url, token: await token.toJwt() });
   });
+
+  // Movie corner: one LiveKit room for everyone. Only the current presenter may publish a screen.
+  const movieToken = async (user: { id: string; displayName: string }, present: boolean) => {
+    if (!env.voice) throw new HttpError(503, 'voice_unavailable', 'Voice is not set up on this server.');
+    const token = new AccessToken(env.voice.key, env.voice.secret, { identity: user.id, name: user.displayName, ttl: '2h' });
+    token.addGrant({ roomJoin: true, room: 'movie-corner', canSubscribe: true, canPublishData: false, canPublish: present, canPublishSources: present ? [TrackSource.SCREEN_SHARE, TrackSource.SCREEN_SHARE_AUDIO] : [] });
+    return { url: env.voice.url, token: await token.toJwt() };
+  };
+  app.get('/api/movie', player, (_req: Request, res: Response) => { res.json(movie.status()); });
+  app.post('/api/movie/token', limit(30), player, async (req: Request, res: Response) => {
+    const present = z.object({ present: z.boolean().default(false) }).parse(req.body).present;
+    if (present && !movie.claim(req.user!)) throw new HttpError(409, 'busy', `${movie.status().presenter?.name ?? 'Someone'} is already sharing.`);
+    res.json(await movieToken(req.user!, present));
+  });
+  app.post('/api/movie/heartbeat', limit(10, 10_000), player, (req: Request, res: Response) => {
+    if (!movie.isPresenter(req.user!.id)) throw new HttpError(409, 'not_presenter', 'You are not sharing.');
+    movie.claim(req.user!);
+    res.json({ ok: true });
+  });
+  app.post('/api/movie/release', limit(30), player, (req: Request, res: Response) => { movie.release(req.user!.id); res.json({ ok: true }); });
 
   app.get('/api/blocks', player, async (req: Request, res: Response) => {
     const { rows } = await db.query<{ blocked_id: string }>('select blocked_id from blocks where blocker_id=$1', [req.user!.id]);
@@ -318,6 +341,18 @@ export async function createApp(env: Env) {
       if (fresh) io.to(channel(roomId)).emit('chat:message', message);
       return { message };
     });
+    on('lounge:enter', z.object({}), async () => { await socket.join('lounge'); return { messages: await lounge.history() }; });
+    on('lounge:send', loungeSchema, async ({ clientId, text }, user) => {
+      if (!socket.rooms.has('lounge')) throw new GameError('not_member', 'Open the lounge first.');
+      const now = Date.now();
+      while (chatTimes[0] !== undefined && chatTimes[0] < now - 5000) chatTimes.shift();
+      if (chatTimes.length >= 5) throw new GameError('rate_limited', 'You are sending messages too fast.');
+      chatTimes.push(now);
+      const { message, fresh } = await lounge.send(user, clientId, text);
+      if (fresh) io.to('lounge').emit('lounge:message', message);
+      return { message };
+    });
+    on('lounge:exit', z.object({}), async () => { await socket.leave('lounge'); });
     on('room:exit', z.object({}), async () => { await leaveChannel(); });
     socket.on('disconnect', () => { void leaveChannel().catch(() => console.error('disconnect handling failed')); });
   });

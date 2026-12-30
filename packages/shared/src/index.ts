@@ -64,4 +64,5 @@ export type Action = z.infer<typeof actionSchema>;
 export const actionEnvelope = z.object({ roomId: z.uuid(), version: z.number().int().nonnegative(), actionId: z.uuid(), action: actionSchema });
 export const enterSchema = z.object({ roomId: z.uuid() });
 export const chatSchema = z.object({ roomId: z.uuid(), clientId: z.uuid(), text: z.string().trim().min(1).max(500) });
+export const loungeSchema = z.object({ clientId: z.uuid(), text: z.string().trim().min(1).max(500) });
 export type Ack<T = object> = ({ ok: true } & T) | { ok: false; error: string; message: string };

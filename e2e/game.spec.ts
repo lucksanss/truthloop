@@ -158,6 +158,32 @@ test('host creates accounts, three players share a game, reconnect and chat', as
   for (const c of [adminContext, ann.context, bob.context, cat.context]) await c.close();
 });
 
+test('lounge chat is shared and the movie corner fails politely without voice', async ({ browser }) => {
+  const players: Player[] = [];
+  for (const name of ['Ann', 'Bob']) {
+    const context = await browser.newContext({ viewport: { width: 390, height: 800 } });
+    const page = await context.newPage();
+    await page.goto('/login');
+    await signIn(page, name.toLowerCase(), password(name));
+    await expect(page.getByRole('heading', { name: /Game-ku ready/ })).toBeVisible();
+    players.push({ name, context, page, password: password(name) });
+  }
+  const [ann, bob] = players as [Player, Player];
+  for (const p of players) { await p.page.getByRole('link', { name: 'Group Chat' }).click(); await expect(p.page.getByText('Connected', { exact: true })).toBeVisible(); }
+  await ann.page.getByLabel('Message', { exact: true }).fill('vanakkam <i>all</i>');
+  await ann.page.getByRole('button', { name: 'Send message' }).click();
+  await expect(bob.page.getByRole('log')).toContainText('vanakkam <i>all</i>');
+  await bob.page.reload();
+  await expect(bob.page.getByRole('log')).toContainText('vanakkam <i>all</i>');
+  await noOverflow(bob.page, 'lounge');
+  await bob.page.getByRole('tab', { name: 'Movie Corner' }).click();
+  await expect(bob.page.getByText('Innum yaarum screen share pannala.')).toBeVisible();
+  await bob.page.getByRole('button', { name: 'Watch' }).click();
+  await expect(bob.page.getByRole('alert')).toBeVisible({ timeout: 30_000 });
+  await noOverflow(bob.page, 'movie');
+  for (const p of players) await p.context.close();
+});
+
 test('a third consecutive truth is refused', async ({ browser }) => {
   // Accounts from the first test are reused; only Ann and Bob are needed.
   const players: Player[] = [];

@@ -114,3 +114,10 @@ Also check once on Android Chrome, a Windows desktop browser, a screen reader, a
 | Login always fails | Check the service-role key; keep Supabase's Email provider enabled |
 | Voice will not connect | LiveKit URL must be `wss://` in production; check key, secret and TURN |
 | Microphone unavailable on a phone over LAN | Browsers require HTTPS except on `localhost` |
+
+## Lounge and Movie corner
+- **Group chat:** one shared chat for every account (last 100 messages kept). The server creates its table on startup, so no manual database step. The same SQL is in `supabase/migrations/20261230000000_lounge.sql`.
+- **Movie corner:** one person shares a screen or tab, everyone else watches, using LiveKit (same keys as voice). Only one presenter at a time; the slot frees if their page closes.
+- **Needs a laptop to share:** phones cannot share screens, but can watch. Use Chrome or Edge and tick "Share tab audio" to send sound. Netflix, Prime and Hotstar usually show black because of copy protection.
+- **LiveKit free-plan cost:** each viewer uses about 0.7 GB per hour of video (1.5 Mbit/s), from a 50 GB monthly allowance. Check your plan's current limits.
+- Not tested with real screen sharing yet (needs a real LiveKit server and browser). Test on two devices before game night.

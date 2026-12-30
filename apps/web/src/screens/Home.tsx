@@ -31,6 +31,10 @@ export function Home() {
           <section className="lift seat-in slab card flex -rotate-1 flex-col gap-3 !bg-accent"><h2 className="text-2xl">New room create pannalama?</h2><p className="flex-1 text-txt2">Choose the size, comfort level and length. You’ll be the host.</p><Link to="/game/create" className="btn-primary">Create Room</Link></section>
           <section className="lift seat-in slab card flex rotate-1 flex-col gap-3 !bg-sun [animation-delay:90ms]"><h2 className="text-2xl">Room code enter panni join pannunga.</h2><p className="flex-1 text-txt2">Room code six characters irukkanum.</p><Link to="/join" className="btn-primary">Enter code</Link></section>
         </div>
+        <section className="card flex flex-wrap items-center gap-3 lg:col-span-2">
+          <div className="min-w-0 flex-1"><h2 className="text-xl">Lounge</h2><p className="text-txt2">Ellarum sernthu group chat pannalaam, movie corner-la screen share panni padam paarkkalaam.</p></div>
+          <Link to="/lounge" className="btn-secondary">Group Chat</Link><Link to="/lounge?tab=movie" className="btn-secondary">Movie Corner</Link>
+        </section>
         {rooms.length > 0 && (
           <section className="lg:col-span-2">
             <h2 className="mb-2 text-base text-txt3">Unga open rooms</h2>

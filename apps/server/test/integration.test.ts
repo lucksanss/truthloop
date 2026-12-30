@@ -288,6 +288,46 @@ describe('rooms, sockets and the game', () => {
   });
 });
 
+describe('lounge and movie corner', () => {
+  const claims = (token: string): { video: Record<string, unknown> } => JSON.parse(Buffer.from(token.split('.')[1]!, 'base64url').toString());
+
+  it('shares one persistent chat between accounts, ignoring duplicates', async () => {
+    const [ann, bob] = [await makeUser('lounge_a'), await makeUser('lounge_b')];
+    const [sa, sb] = [await ann.socket(), await bob.socket()];
+    expect((await call(sa, 'lounge:send', { clientId: randomUUID(), text: 'too early' })).ok).toBe(false);
+    for (const s of [sa, sb]) expect((await call(s, 'lounge:enter', {})).ok).toBe(true);
+    const got: Array<{ senderName: string; text: string }> = [];
+    sb.on('lounge:message', (m) => got.push(m));
+    const clientId = randomUUID();
+    expect((await call(sa, 'lounge:send', { clientId, text: ' hello <b>all</b> ' })).ok).toBe(true);
+    await call(sa, 'lounge:send', { clientId, text: 'hello <b>all</b>' });
+    await until(() => got.length || undefined);
+    expect(got).toHaveLength(1);
+    expect(got[0]).toMatchObject({ senderName: 'lounge_a', text: 'hello <b>all</b>' });
+    const late = await call(await (await makeUser('lounge_c')).socket(), 'lounge:enter', {});
+    expect(late.messages.map((m: { text: string }) => m.text)).toContain('hello <b>all</b>');
+    expect((await call(sa, 'lounge:send', { clientId: randomUUID(), text: '   ' })).ok).toBe(false);
+    sockets.splice(0).forEach((x) => x.close());
+  });
+
+  it('lets one person at a time share a screen, and nobody else publish', async () => {
+    const [ann, bob] = [await makeUser('movie_a'), await makeUser('movie_b')];
+    const watch = claims((await bob.req('POST', '/api/movie/token', {})).body.token).video;
+    expect(watch).toMatchObject({ room: 'movie-corner', canPublish: false, canPublishData: false });
+    const share = await ann.req('POST', '/api/movie/token', { present: true });
+    expect(claims(share.body.token).video.canPublishSources).toEqual(['screen_share', 'screen_share_audio']);
+    expect((await bob.req('GET', '/api/movie')).body.presenter.name).toBe('movie_a');
+    const busy = await bob.req('POST', '/api/movie/token', { present: true });
+    expect(busy.status).toBe(409);
+    expect((await bob.req('POST', '/api/movie/heartbeat')).status).toBe(409);
+    expect((await ann.req('POST', '/api/movie/heartbeat')).status).toBe(200);
+    await ann.req('POST', '/api/movie/release');
+    expect((await bob.req('GET', '/api/movie')).body.presenter).toBeNull();
+    expect((await bob.req('POST', '/api/movie/token', { present: true })).status).toBe(200);
+    expect((await new Client().req('GET', '/api/movie')).status).toBe(401);
+  });
+});
+
 describe('single-service hosting', () => {
   it('creates a first admin only while none exists', async () => {
     expect(await app.accounts.ensureFirstAdmin('second_admin', 'another-password-123')).toBe(false);

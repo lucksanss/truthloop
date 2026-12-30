@@ -6,6 +6,7 @@ import Admin from './screens/Admin';
 import { CreateRoom, Home, JoinRoom } from './screens/Home';
 import Login, { ChangePassword } from './screens/Login';
 import RoomScreen from './screens/Room';
+import Lounge from './screens/Lounge';
 import Settings from './screens/Settings';
 
 function Guard({ children, admin }: { children: ReactNode; admin?: boolean }) {
@@ -48,6 +49,7 @@ export default function App() {
         <Route path="/game/create" element={<Guard><CreateRoom /></Guard>} />
         <Route path="/join/:code?" element={<Guard><JoinRoom /></Guard>} />
         <Route path="/room/:id" element={<Guard><RoomScreen /></Guard>} />
+        <Route path="/lounge" element={<Guard><Lounge /></Guard>} />
         <Route path="/settings" element={<Guard><Settings /></Guard>} />
         <Route path="/admin" element={<Guard admin><Admin /></Guard>} />
         <Route path="*" element={<Navigate to="/game" replace />} />
