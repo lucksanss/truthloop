@@ -158,7 +158,7 @@ test('host creates accounts, three players share a game, reconnect and chat', as
   for (const c of [adminContext, ann.context, bob.context, cat.context]) await c.close();
 });
 
-test('lounge chat is shared and the movie corner fails politely without voice', async ({ browser }) => {
+test('direct messages show unread, typing and seen', async ({ browser }) => {
   const players: Player[] = [];
   for (const name of ['Ann', 'Bob']) {
     const context = await browser.newContext({ viewport: { width: 390, height: 800 } });
@@ -169,18 +169,25 @@ test('lounge chat is shared and the movie corner fails politely without voice', 
     players.push({ name, context, page, password: password(name) });
   }
   const [ann, bob] = players as [Player, Player];
-  for (const p of players) { await p.page.getByRole('link', { name: 'Group Chat' }).click(); await expect(p.page.getByText('Connected', { exact: true })).toBeVisible(); }
-  await ann.page.getByLabel('Message', { exact: true }).fill('vanakkam <i>all</i>');
-  await ann.page.getByRole('button', { name: 'Send message' }).click();
-  await expect(bob.page.getByRole('log')).toContainText('vanakkam <i>all</i>');
-  await bob.page.reload();
-  await expect(bob.page.getByRole('log')).toContainText('vanakkam <i>all</i>');
-  await noOverflow(bob.page, 'lounge');
-  await bob.page.getByRole('tab', { name: 'Movie Corner' }).click();
-  await expect(bob.page.getByText('Innum yaarum screen share pannala.')).toBeVisible();
-  await bob.page.getByRole('button', { name: 'Watch' }).click();
-  await expect(bob.page.getByRole('alert')).toBeVisible({ timeout: 30_000 });
-  await noOverflow(bob.page, 'movie');
+  await ann.page.getByRole('link', { name: /^Open/ }).click();
+  await ann.page.getByRole('button', { name: 'New message' }).first().click();
+  await ann.page.getByRole('button', { name: 'Bob', exact: true }).click();
+  await ann.page.getByLabel('Message', { exact: true }).fill('vanakkam <i>bob</i>');
+  await ann.page.getByRole('button', { name: 'Send', exact: true }).click();
+  await expect(ann.page.getByRole('log')).toContainText('vanakkam <i>bob</i>');
+  await noOverflow(ann.page, 'messages thread');
+
+  await bob.page.getByRole('link', { name: /^Open/ }).click();
+  const row = bob.page.getByRole('link', { name: /Ann/ });
+  await expect(row).toContainText('vanakkam <i>bob</i>');
+  await expect(row.getByLabel('1 unread')).toBeVisible();
+  await noOverflow(bob.page, 'messages inbox');
+  await row.click();
+  await expect(bob.page.getByRole('log')).toContainText('vanakkam <i>bob</i>');
+  await expect(ann.page.getByText('Seen', { exact: true })).toBeVisible();
+  await bob.page.getByLabel('Message', { exact: true }).fill('hi');
+  await bob.page.getByRole('button', { name: 'Send', exact: true }).click();
+  await expect(ann.page.getByRole('log')).toContainText('hi');
   for (const p of players) await p.context.close();
 });
 

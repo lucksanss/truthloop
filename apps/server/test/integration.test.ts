@@ -288,43 +288,66 @@ describe('rooms, sockets and the game', () => {
   });
 });
 
-describe('lounge and movie corner', () => {
-  const claims = (token: string): { video: Record<string, unknown> } => JSON.parse(Buffer.from(token.split('.')[1]!, 'base64url').toString());
-
-  it('shares one persistent chat between accounts, ignoring duplicates', async () => {
-    const [ann, bob] = [await makeUser('lounge_a'), await makeUser('lounge_b')];
-    const [sa, sb] = [await ann.socket(), await bob.socket()];
-    expect((await call(sa, 'lounge:send', { clientId: randomUUID(), text: 'too early' })).ok).toBe(false);
-    for (const s of [sa, sb]) expect((await call(s, 'lounge:enter', {})).ok).toBe(true);
-    const got: Array<{ senderName: string; text: string }> = [];
-    sb.on('lounge:message', (m) => got.push(m));
+describe('direct messages', () => {
+  it('delivers one-to-one, ignores duplicates, tracks unread, typing and seen', async () => {
+    const [ann, bob, cat] = [await makeUser('dm_a'), await makeUser('dm_b'), await makeUser('dm_c')];
+    const [sa, sb, sc] = [await ann.socket(), await bob.socket(), await cat.socket()];
+    const got: Array<{ text: string; from: string }> = [], seen: unknown[] = [], typed: unknown[] = [], leaked: unknown[] = [];
+    sb.on('dm:message', (m) => got.push(m)); sa.on('dm:seen', (e) => seen.push(e)); sb.on('dm:typing', (e) => typed.push(e)); sc.on('dm:message', (m) => leaked.push(m));
     const clientId = randomUUID();
-    expect((await call(sa, 'lounge:send', { clientId, text: ' hello <b>all</b> ' })).ok).toBe(true);
-    await call(sa, 'lounge:send', { clientId, text: 'hello <b>all</b>' });
+    expect((await call(sa, 'dm:send', { to: bob.id, clientId, text: ' hello <b>bob</b> ' })).ok).toBe(true);
+    await call(sa, 'dm:send', { to: bob.id, clientId, text: 'hello <b>bob</b>' });
     await until(() => got.length || undefined);
     expect(got).toHaveLength(1);
-    expect(got[0]).toMatchObject({ senderName: 'lounge_a', text: 'hello <b>all</b>' });
-    const late = await call(await (await makeUser('lounge_c')).socket(), 'lounge:enter', {});
-    expect(late.messages.map((m: { text: string }) => m.text)).toContain('hello <b>all</b>');
-    expect((await call(sa, 'lounge:send', { clientId: randomUUID(), text: '   ' })).ok).toBe(false);
+    expect(got[0]).toMatchObject({ from: ann.id, text: 'hello <b>bob</b>' });
+    expect(leaked).toHaveLength(0);
+
+    const inbox = (await bob.req('GET', '/api/dm')).body;
+    expect(inbox.unread).toBe(1);
+    expect(inbox.conversations[0]).toMatchObject({ id: ann.id, name: 'dm_a', unread: 1, mine: false, text: 'hello <b>bob</b>' });
+    expect((await ann.req('GET', '/api/dm')).body.conversations[0]).toMatchObject({ id: bob.id, unread: 0, mine: true });
+
+    await call(sa, 'dm:typing', { with: bob.id });
+    await until(() => typed.length || undefined);
+    expect(typed[0]).toMatchObject({ from: ann.id });
+
+    expect((await call(sb, 'dm:read', { with: ann.id })).ok).toBe(true);
+    await until(() => seen.length || undefined);
+    expect(seen[0]).toMatchObject({ by: bob.id, from: ann.id });
+    const thread = (await bob.req('GET', `/api/dm/${ann.id}`)).body;
+    expect(thread.person.name).toBe('dm_a');
+    expect(thread.messages).toHaveLength(1);
+    expect(thread.messages[0].readAt).not.toBeNull();
+    expect((await bob.req('GET', '/api/dm')).body.unread).toBe(0);
+    // A third person sees nothing of this conversation.
+    expect((await cat.req('GET', `/api/dm/${ann.id}`)).body.messages).toHaveLength(0);
     sockets.splice(0).forEach((x) => x.close());
   });
 
-  it('lets one person at a time share a screen, and nobody else publish', async () => {
-    const [ann, bob] = [await makeUser('movie_a'), await makeUser('movie_b')];
-    const watch = claims((await bob.req('POST', '/api/movie/token', {})).body.token).video;
-    expect(watch).toMatchObject({ room: 'movie-corner', canPublish: false, canPublishData: false });
-    const share = await ann.req('POST', '/api/movie/token', { present: true });
-    expect(claims(share.body.token).video.canPublishSources).toEqual(['screen_share', 'screen_share_audio']);
-    expect((await bob.req('GET', '/api/movie')).body.presenter.name).toBe('movie_a');
-    const busy = await bob.req('POST', '/api/movie/token', { present: true });
-    expect(busy.status).toBe(409);
-    expect((await bob.req('POST', '/api/movie/heartbeat')).status).toBe(409);
-    expect((await ann.req('POST', '/api/movie/heartbeat')).status).toBe(200);
-    await ann.req('POST', '/api/movie/release');
-    expect((await bob.req('GET', '/api/movie')).body.presenter).toBeNull();
-    expect((await bob.req('POST', '/api/movie/token', { present: true })).status).toBe(200);
-    expect((await new Client().req('GET', '/api/movie')).status).toBe(401);
+  it('refuses yourself, blocked senders, empty text and anonymous callers', async () => {
+    const [ann, bob] = [await makeUser('dm_d'), await makeUser('dm_e')];
+    const sa = await ann.socket();
+    const send = (to: string, text = 'hi') => call(sa, 'dm:send', { to, clientId: randomUUID(), text });
+    expect((await send(ann.id)).ok).toBe(false);
+    expect((await send(bob.id, '   ')).ok).toBe(false);
+    expect((await send(bob.id)).ok).toBe(true);
+    await bob.req('PUT', `/api/blocks/${ann.id}`);
+    const refused = await send(bob.id);
+    expect(refused.ok).toBe(false);
+    expect(refused.message).toBe('That person is not available.');
+    expect((await new Client().req('GET', '/api/dm')).status).toBe(401);
+    expect((await new Client().req('GET', '/api/people')).status).toBe(401);
+    expect((await ann.req('GET', '/api/people')).body.people.some((p: { id: string }) => p.id === ann.id)).toBe(false);
+    sockets.splice(0).forEach((x) => x.close());
+  });
+
+  it('rate limits floods', async () => {
+    const [ann, bob] = [await makeUser('dm_f'), await makeUser('dm_g')];
+    const sa = await ann.socket();
+    const results = [];
+    for (let i = 0; i < 8; i++) results.push((await call(sa, 'dm:send', { to: bob.id, clientId: randomUUID(), text: `m${i}` })).ok);
+    expect(results.filter((ok) => !ok).length).toBeGreaterThan(0);
+    sockets.splice(0).forEach((x) => x.close());
   });
 });
 

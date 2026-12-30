@@ -115,9 +115,10 @@ Also check once on Android Chrome, a Windows desktop browser, a screen reader, a
 | Voice will not connect | LiveKit URL must be `wss://` in production; check key, secret and TURN |
 | Microphone unavailable on a phone over LAN | Browsers require HTTPS except on `localhost` |
 
-## Lounge and Movie corner
-- **Group chat:** one shared chat for every account (last 100 messages kept). The server creates its table on startup, so no manual database step. The same SQL is in `supabase/migrations/20261230000000_lounge.sql`.
-- **Movie corner:** one person shares a screen or tab, everyone else watches, using LiveKit (same keys as voice). Only one presenter at a time; the slot frees if their page closes.
-- **Needs a laptop to share:** phones cannot share screens, but can watch. Use Chrome or Edge and tick "Share tab audio" to send sound. Netflix, Prime and Hotstar usually show black because of copy protection.
-- **LiveKit free-plan cost:** each viewer uses about 0.7 GB per hour of video (1.5 Mbit/s), from a 50 GB monthly allowance. Check your plan's current limits.
-- Not tested with real screen sharing yet (needs a real LiveKit server and browser). Test on two devices before game night.
+## Messages
+- **Direct messages:** one-to-one chats between accounts, like Instagram DMs: inbox with last message and unread count, typing indicator and "Seen". Anyone you have blocked (or who blocked you) cannot message you. Messages are stored in the database so history survives restarts; the server creates the `dm_messages` table on startup (same SQL as `supabase/migrations/20261230000000_messages.sql`).
+- Message text is shown as plain text and limited to 500 characters; 5 messages per 5 seconds per connection.
+- Not end-to-end encrypted: the host who runs the database can read messages. Say so to your friends.
+- The in-game room chat is separate and unchanged.
+- An earlier build had a group chat and movie corner. They were removed; if your database has a `lounge_messages` table it is now unused and can be dropped manually.
+

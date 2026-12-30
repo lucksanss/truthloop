@@ -16,17 +16,3 @@ describe('database certificate', () => {
     expect(caFor('postgres://u:p@x.pooler.supabase.com/db', 'line1\\nline2')).toBe('line1\nline2');
   });
 });
-
-import type { Me } from '@truthloop/shared';
-import { createMovie } from '../src/lounge';
-describe('movie presenter slot', () => {
-  it('frees itself when the presenter stops checking in', () => {
-    let t = 0;
-    const movie = createMovie(() => t);
-    const a = { id: 'a', displayName: 'A' } as Me, b = { id: 'b', displayName: 'B' } as Me;
-    expect(movie.claim(a)).toBe(true);
-    t = 44_000; expect(movie.claim(b)).toBe(false);
-    t = 46_000; expect(movie.status().presenter).toBeNull();
-    expect(movie.claim(b)).toBe(true);
-  });
-});

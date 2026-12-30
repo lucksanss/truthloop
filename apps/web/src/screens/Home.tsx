@@ -11,6 +11,11 @@ export function Home() {
   const { me, logout } = useAuth();
   const denied = (useLocation().state as { denied?: boolean } | null)?.denied;
   const [rooms, setRooms] = useState<{ id: string; name: string; code: string; players: number }[]>([]);
+  const [unread, setUnread] = useState(0);
+  useEffect(() => {
+    const load = () => api<{ unread: number }>('/dm').then((r) => setUnread(r.unread), () => {});
+    void load(); const t = window.setInterval(load, 8000); return () => window.clearInterval(t);
+  }, []);
   useEffect(() => { api<{ rooms: typeof rooms }>('/rooms').then((r) => setRooms(r.rooms), () => {}); }, []);
   return (
     <>
@@ -32,8 +37,8 @@ export function Home() {
           <section className="lift seat-in slab card flex rotate-1 flex-col gap-3 !bg-sun [animation-delay:90ms]"><h2 className="text-2xl">Room code enter panni join pannunga.</h2><p className="flex-1 text-txt2">Room code six characters irukkanum.</p><Link to="/join" className="btn-primary">Enter code</Link></section>
         </div>
         <section className="card flex flex-wrap items-center gap-3 lg:col-span-2">
-          <div className="min-w-0 flex-1"><h2 className="text-xl">Lounge</h2><p className="text-txt2">Ellarum sernthu group chat pannalaam, movie corner-la screen share panni padam paarkkalaam.</p></div>
-          <Link to="/lounge" className="btn-secondary">Group Chat</Link><Link to="/lounge?tab=movie" className="btn-secondary">Movie Corner</Link>
+          <div className="min-w-0 flex-1"><h2 className="text-xl">Messages</h2><p className="text-txt2">Friends-kitta thaniya chat pannunga.</p></div>
+          <Link to="/messages" className="btn-secondary">Open{unread > 0 && <span aria-label={`${unread} unread`} className="ml-2 grid min-w-6 place-items-center rounded-full bg-accent px-1.5 text-[13px] font-bold text-ink">{unread}</span>}</Link>
         </section>
         {rooms.length > 0 && (
           <section className="lg:col-span-2">
