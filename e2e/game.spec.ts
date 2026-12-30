@@ -178,7 +178,7 @@ test('direct messages show unread, typing and seen', async ({ browser }) => {
   await noOverflow(ann.page, 'messages thread');
 
   await bob.page.getByRole('link', { name: /^Open/ }).click();
-  const row = bob.page.getByRole('link', { name: /Ann/ });
+  const row = bob.page.getByRole('link', { name: /Ann/ }).filter({ hasText: 'vanakkam' });
   await expect(row).toContainText('vanakkam <i>bob</i>');
   await expect(row.getByLabel('1 unread')).toBeVisible();
   await noOverflow(bob.page, 'messages inbox');
