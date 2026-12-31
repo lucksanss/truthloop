@@ -1,47 +1,46 @@
 @import 'tailwindcss';
 @import './motion.css';
 
-/* Funk poster: grape paper, candy inks, fat outlines and hard shadows. */
+/* Nebula: deep space, glass panels, violet-to-blue glow. */
 @theme {
-  --color-bg: #241a36; --color-s1: #302346; --color-s2: #3b2c56; --color-s3: #4a3a69; --color-line: #65528a; --color-line2: #8a76ad;
-  --color-txt: #f6ecdc; --color-txt2: #e4d8ee; --color-txt3: #b3a2c9; --color-ink: #1b1226; --color-cream: #f6ecdc;
-  --color-accent: #7fcdb0; --color-accent-hover: #95dcc2; --color-accent-text: #95dcc2; --color-accent-soft: #26453f; --color-on-accent: #1b1226;
-  --color-pink: #ee7a6d; --color-sun: #e8b94c; --color-amber: #e38b45; --color-warn: #e8b94c; --color-danger: #f0877f; --color-info: #9cc3dd; --color-focus: #e8b94c;
-  --font-sans: 'Fredoka Variable', system-ui, sans-serif; --font-display: 'Shrikhand', 'Fredoka Variable', serif;
+  --color-bg: #07061a; --color-s1: #12103a; --color-s2: #1a1750; --color-s3: #2a2570; --color-line: #3b3190; --color-line2: #6a5cd0;
+  --color-txt: #ffffff; --color-txt2: #cfcbf5; --color-txt3: #9a95d0; --color-ink: #05040f; --color-cream: #ffffff;
+  --color-accent: #6d5df6; --color-accent-hover: #8577ff; --color-accent-text: #b4abff; --color-accent-soft: #231f66; --color-on-accent: #ffffff;
+  --color-pink: #f0a03c; --color-sun: #5a3fd0; --color-amber: #e0892d; --color-warn: #f0b95a; --color-danger: #ff8a9a; --color-info: #8fb4ff; --color-focus: #b4abff;
+  --font-sans: 'Inter Variable', system-ui, sans-serif; --font-display: 'Inter Variable', system-ui, sans-serif;
 }
 
 @layer base {
   html { color-scheme: dark; background: var(--color-bg); }
   body { @apply text-txt font-sans text-base antialiased; }
-  h1, h2 { font-family: var(--font-display); font-weight: 400; }
-  h1 { text-shadow: 0.07em 0.07em 0 var(--color-ink); }
+  h1, h2 { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.02em; }
   button, a, label, input, select { -webkit-tap-highlight-color: transparent; }
   button { cursor: pointer; }
   button:disabled { cursor: not-allowed; opacity: 0.5; }
-  :focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
-  ::placeholder { color: #7c6a96; }
+  :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+  ::placeholder { color: #7a76b8; }
 }
 
 @utility btn {
-  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full border-[3px] border-ink px-4 font-semibold shadow-[0_5px_0_var(--color-ink)] hover:brightness-110;
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/15 px-4 font-semibold hover:brightness-110;
 }
 
 @layer components {
-  .btn-primary { @apply btn min-h-12 bg-pink text-lg font-bold text-ink; }
-  .btn-secondary { @apply btn bg-cream text-ink; }
+  .btn-primary { @apply btn min-h-12 text-lg font-bold text-white; background: linear-gradient(90deg, #8b5cf6, #5b6cff); box-shadow: 0 6px 24px #6d5df655; border-color: #ffffff30; }
+  .btn-secondary { @apply btn text-white; background: #ffffff12; border-color: #7a6cf055; backdrop-filter: blur(8px); }
   .btn-secondary[aria-pressed='true'] { @apply bg-accent; }
-  .btn-ghost { @apply btn border-transparent text-txt2 underline decoration-2 underline-offset-4 shadow-none; }
+  .btn-ghost { @apply btn border-transparent text-txt2 shadow-none; }
   .btn-danger { @apply btn bg-danger font-bold text-ink; }
-  .field { @apply h-12 w-full min-w-0 rounded-2xl border-[3px] border-ink bg-cream px-3.5 text-base text-ink aria-invalid:border-danger; }
-  .card { @apply rounded-[28px] border-[3px] border-ink bg-s1 p-5 shadow-[0_8px_0_var(--color-ink)]; }
-  /* A solid candy-coloured panel: text inside turns to ink. */
-  .slab { --color-txt: #1b1226; --color-txt2: #2c1150; --color-txt3: #45246f; color: var(--color-ink); }
+  .field { @apply h-12 w-full min-w-0 rounded-2xl border border-line bg-[#0c0a2a] px-3.5 text-base text-white aria-invalid:border-danger; }
+  .card { @apply rounded-3xl border border-line/70 p-5; background: linear-gradient(160deg, #1a1752cc, #0e0c2fcc); box-shadow: 0 10px 40px #00000066, inset 0 1px 0 #ffffff14; backdrop-filter: blur(10px); }
+  /* Highlighted panels keep their colour but become glowing glass. */
+  .slab { --color-txt: #fff; --color-txt2: #e4e0ff; --color-txt3: #cfcbf5; color: #fff; }
   .page { @apply mx-auto flex w-full max-w-xl flex-col gap-6 px-4 py-6; }
-  .bar { @apply border-ink bg-s1; }
+  .bar { @apply border-white/10 bg-[#0a0828]/80 backdrop-blur; }
   .safe-b { padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
   .safe-t { padding-top: env(safe-area-inset-top); }
 }
-.font-display { font-weight: 400 !important; }
+.font-display { font-weight: 700 !important; }
 
 /* Computers: everything in a turn must fit without scrolling, so size it from the window height. */
 .key-hint { display: none; }
@@ -61,27 +60,26 @@
 @media (min-width: 1600px) and (min-height: 900px) { html { font-size: 112.5%; } }
 .lift:hover { translate: 0 -4px; }
 
-/* Slow lava-lamp blobs behind every screen. Pseudo-elements, so they never affect layout. */
+/* Drifting nebula clouds and a field of stars behind every screen. */
 body::before { content: ''; position: fixed; inset: -20%; z-index: -1; pointer-events: none;
   background:
-    radial-gradient(38% 30% at 18% 22%, #ee7a6d66, transparent 70%),
-    radial-gradient(34% 28% at 85% 35%, #e38b4555, transparent 70%),
-    radial-gradient(42% 32% at 30% 82%, #7fcdb040, transparent 70%),
-    radial-gradient(36% 30% at 80% 85%, #6b4fa080, transparent 70%);
-  animation: lava 16s ease-in-out infinite alternate; }
-@keyframes lava { 50% { transform: translate(5%, -4%) rotate(8deg) scale(1.08); } to { transform: translate(-6%, 5%) rotate(-7deg) scale(1.02); } }
+    radial-gradient(40% 30% at 15% 20%, #6d3df066, transparent 70%),
+    radial-gradient(34% 28% at 88% 30%, #2f6bff55, transparent 70%),
+    radial-gradient(44% 32% at 25% 88%, #b43cf044, transparent 70%),
+    radial-gradient(36% 30% at 85% 88%, #5b3fe066, transparent 70%);
+  animation: lava 22s ease-in-out infinite alternate; }
+body::after { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0.7;
+  background-image: radial-gradient(1.5px 1.5px at 12% 18%, #fff, transparent), radial-gradient(1px 1px at 72% 12%, #fff, transparent), radial-gradient(1.5px 1.5px at 40% 62%, #cfcbff, transparent),
+    radial-gradient(1px 1px at 88% 70%, #fff, transparent), radial-gradient(1px 1px at 22% 82%, #fff, transparent), radial-gradient(1.5px 1.5px at 60% 36%, #cfcbff, transparent), radial-gradient(1px 1px at 5% 50%, #fff, transparent); }
+@keyframes lava { 50% { transform: translate(4%, -3%) scale(1.06); } to { transform: translate(-4%, 4%) scale(1.02); } }
 
-/* Scrolling party tape across the sign-in screen. */
-.ribbons::before, .ribbons::after { position: fixed; z-index: -1; left: -20vw; width: 140vw; overflow: hidden; white-space: nowrap; pointer-events: none;
-  font-family: var(--font-display); font-size: 1.5rem; padding: 6px 0; color: var(--color-ink); border-block: 3px solid var(--color-ink);
-  content: 'truth ✦ dare ✦ truth ✦ dare ✦ truth ✦ dare ✦ truth ✦ dare ✦ truth ✦ dare ✦ truth ✦ dare ✦ truth ✦ dare ✦ truth ✦ dare ✦ '; text-indent: 0; }
-.ribbons::before { top: -1%; rotate: -7deg; background: var(--color-sun); animation: tape 14s linear infinite; }
-.ribbons::after { bottom: -1%; rotate: 6deg; background: var(--color-accent); animation: tape 18s linear infinite reverse; }
-@keyframes tape { from { text-indent: 0; } to { text-indent: -20rem; } }
-
-@media (min-width: 1024px) { .ribbons::before { top: 1%; rotate: -2.5deg; } .ribbons::after { bottom: 1%; rotate: 2.5deg; } }
-
-.wordmark { color: var(--color-sun); text-shadow: 0.05em 0.05em 0 var(--color-pink), 0.11em 0.11em 0 var(--color-ink); rotate: -3deg; }
+.wordmark { background: linear-gradient(90deg, #fff 45%, #8b7bff); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; font-weight: 800; letter-spacing: -0.03em; }
+.slab { rotate: 0deg !important; }
+.slab.bg-accent, .slab.\!bg-accent { background: linear-gradient(150deg, #7a5cff, #4d46c8) !important; }
+.slab.bg-amber { background: linear-gradient(150deg, #f0a03c, #b8651c) !important; }
+.slab.\!bg-sun { background: linear-gradient(150deg, #4a35b8, #2a2078) !important; }
+.pick-card.bg-accent { background: linear-gradient(150deg, #7a5cff, #4d46c8); color: #fff !important; }
+.pick-card.bg-pink { background: linear-gradient(150deg, #f4b04a, #c4701f); color: #fff !important; }
 
 .ring-spin { animation: spin 0.9s linear infinite; border-top-color: transparent !important; }
 .bars span { width: 4px; height: 16px; border-radius: 4px; background: currentColor; animation: pulse-bar 0.9s infinite; }
@@ -90,3 +88,8 @@ body::before { content: ''; position: fixed; inset: -20%; z-index: -1; pointer-e
 @keyframes pulse-bar { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* Room code: glowing violet panel, glass letter tiles. */
+.slab.\!bg-pink { background: linear-gradient(150deg, #5a3fd0, #2c2a8a) !important; }
+.tile { color: #fff; border: 1px solid #ffffff40 !important; box-shadow: 0 0 18px #8b7bff66 !important; }
+.tile.bg-sun { background: #7a5cff; } .tile.bg-accent { background: #4d6bff; } .tile.bg-cream { background: #a24cf0; }

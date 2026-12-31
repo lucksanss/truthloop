@@ -96,6 +96,9 @@ importers:
       '@fontsource-variable/fredoka':
         specifier: ^5.3.1
         version: 5.3.1
+      '@fontsource-variable/inter':
+        specifier: ^6.0.2
+        version: 6.0.2
       '@fontsource/shrikhand':
         specifier: ^5.3.1
         version: 5.3.1
@@ -885,6 +888,9 @@ packages:
 
   '@fontsource-variable/fredoka@5.3.1':
     resolution: {integrity: sha512-3LRAz0YVjTw/B4oa9T3J0uN/cuEbrGYXEeWHRvAkqLuhYwgAnLRJA7aeTBC0K2VezY+wXSfYRbhgVLVvJtbr9w==}
+
+  '@fontsource-variable/inter@6.0.2':
+    resolution: {integrity: sha512-uAlj+iKhhJb1UCISBoaEvsUrZXHK/ku2MP63EB9jTkODXic6Huob0PSAkXhWLuGEN7Ug5lpjDtGF/T56ku3tNA==}
 
   '@fontsource/shrikhand@5.3.1':
     resolution: {integrity: sha512-tla7NqpUaY+IwHzmMsNksON8L8f3UTpcr5MRYxDQxZjd0g7undU801m8SYndk+g9lDUBvkUp5yjDj9iA95BvBw==}
@@ -4315,6 +4321,8 @@ snapshots:
       levn: 0.4.1
 
   '@fontsource-variable/fredoka@5.3.1': {}
+
+  '@fontsource-variable/inter@6.0.2': {}
 
   '@fontsource/shrikhand@5.3.1': {}
 
