@@ -43,7 +43,35 @@ const CONFETTI = Array.from({ length: 28 }, (_, i) => {
   return { '--x': `${Math.round(Math.cos(angle) * far)}px`, '--y': `${Math.round(Math.sin(angle) * far)}px`, '--r': `${(i * 97) % 540}deg`, '--c': ['#7fcdb0', '#ee7a6d', '#e8b94c', '#e38b45'][i % 4] } as React.CSSProperties;
 });
 
-function Seat({ role, person, spinning, speaking, active, picking }: { role: 'Questioner' | 'Answerer'; person: MemberView | undefined; spinning: boolean; speaking: boolean; active: boolean; picking: boolean }) {
+/** Three spotlight styles. Which one plays comes from the server's seed, so every screen shows the same. */
+type Fx = 0 | 1 | 2;
+interface Reel { fx: Fx; crowd: MemberView[]; at: number }
+
+/** 0 beam: a searchlight sweeps round the seat. 1 slot: faces scroll through a window. 2 orbit: everyone circles, then one is pulled in. */
+function SpotlightFx({ reel, landed }: { reel: Reel; landed: boolean }) {
+  const { fx, crowd, at } = reel;
+  if (fx === 0) return <><span aria-hidden className="fx-beam" /><span aria-hidden className="fx-beam fx-beam-2" /></>;
+  if (fx === 1) {
+    const at3 = [-1, 0, 1].map((d) => crowd[(at + d + crowd.length * 3) % crowd.length]!);
+    return (
+      <span aria-hidden className="fx-slot">
+        <span key={at} className="fx-slot-strip">{at3.map((m, i) => <Avatar key={i} id={m.userId} name={m.name} color={m.color} size={44} className={i === 1 ? '!border-white' : 'opacity-50'} />)}</span>
+        <span className="fx-payline top-[33%]" /><span className="fx-payline top-[66%]" />
+      </span>
+    );
+  }
+  return (
+    <span aria-hidden className={`fx-orbit ${landed ? 'fx-orbit-stop' : ''}`}>
+      {crowd.slice(0, 10).map((m, i, all) => (
+        <span key={m.userId} className="fx-orbiter" style={{ '--a': `${(i / all.length) * 360}deg` } as React.CSSProperties}>
+          <Avatar id={m.userId} name={m.name} color={m.color} size={26} />
+        </span>
+      ))}
+    </span>
+  );
+}
+
+function Seat({ role, person, spinning, speaking, active, picking, reel }: { role: 'Questioner' | 'Answerer'; person: MemberView | undefined; spinning: boolean; speaking: boolean; active: boolean; picking: boolean; reel?: Reel }) {
   const asker = role === 'Questioner';
   return (
     <section aria-label={role} data-active={active} className={`seat flex min-w-0 flex-1 flex-col items-center gap-2.5 slab rounded-[28px] border-[3px] border-ink px-1.5 py-4 sm:p-6 ${asker ? 'bg-accent' : 'bg-amber'}`}>
@@ -52,8 +80,9 @@ function Seat({ role, person, spinning, speaking, active, picking }: { role: 'Qu
         {/* Round solid ring for the asker, soft square dashed ring for the answerer. */}
         <span aria-hidden className={`absolute inset-0 border-[3px] ${asker ? 'rounded-full border-ink' : 'rounded-[32%] border-dashed border-ink'} ${spinning ? 'ring-spin' : ''}`} />
         {/* A new key per face restarts the animation: whirling while picking, a thump when it stops. */}
-        <Avatar id={person?.userId} key={`${person?.userId}-${spinning}`} name={person?.name ?? '?'} color={person?.color ?? '#66726D'} square={!asker} size={56} className={`!size-[80%] !text-3xl sm:!text-5xl ${spinning ? 'reel' : picking && person ? 'landed' : person ? 'pop' : ''}`} />
-        {picking && !spinning && person && <span aria-hidden className="shock" />}
+        <Avatar id={person?.userId} key={`${person?.userId}-${spinning}`} name={person?.name ?? '?'} color={person?.color ?? '#66726D'} square={!asker} size={56} className={`!size-[80%] !text-3xl sm:!text-5xl ${spinning ? (reel?.fx === 1 ? 'invisible' : reel?.fx === 2 ? 'scale-50 opacity-60' : 'reel') : picking && person ? `landed-${reel?.fx ?? 0}` : person ? 'pop' : ''}`} />
+        {picking && reel && spinning && <SpotlightFx reel={reel} landed={false} />}
+        {picking && !spinning && person && <><span aria-hidden className="shock" /><span aria-hidden className="shock shock-2" /></>}
       </span>
       <span className="w-full truncate text-center text-lg font-bold text-txt" data-testid={role.toLowerCase()}>{person?.name ?? '…'}</span>
       <span className="flex min-h-5 items-center gap-1.5 text-[13px] font-semibold">
@@ -86,6 +115,8 @@ export default function Game({ room, meId, offset, speaking, act }: { room: Room
   const shownQ = phase === 'SELECT_QUESTIONER' && rolling ? face : q;
   const shownA = phase === 'SELECT_QUESTIONER' ? undefined : phase === 'SELECT_ANSWERER' && rolling ? face : a;
 
+  const fx = ((room.animSeed + (phase === 'SELECT_ANSWERER' ? 1 : 0)) % 3) as Fx;
+  const spin: Reel = { fx, crowd: reel, at: rolling ? (room.animSeed + Math.floor(left / 140)) % Math.max(reel.length, 1) : 0 };
   const qn = q?.name ?? 'The Questioner', an = a?.name ?? 'The Answerer', choice = room.turn?.choice ?? '';
   const titles: Partial<Record<Phase, [string, string]>> = {
     SELECT_QUESTIONER: ['First Questioner select aaguraar...', 'Spotlight suthikittu irukku...'],
@@ -125,8 +156,8 @@ export default function Game({ room, meId, offset, speaking, act }: { room: Room
         </div>
         <div className="relative flex w-full max-w-2xl items-stretch gap-2 sm:gap-8">
           <span aria-hidden className="absolute top-1/2 left-1/2 z-10 grid size-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-[3px] border-ink bg-bg"><Logo className="h-5 w-7" /></span>
-          <Seat role="Questioner" picking={phase === 'SELECT_QUESTIONER'} person={shownQ} spinning={rolling && phase === 'SELECT_QUESTIONER'} active={phase === 'SELECT_QUESTIONER' || phase === 'ASKING_LIVE' || phase === 'CONFIRMING'} speaking={!!q && speaking.includes(q.userId)} />
-          <Seat role="Answerer" picking={phase === 'SELECT_ANSWERER'} person={shownA} spinning={rolling && phase === 'SELECT_ANSWERER'} active={phase === 'SELECT_ANSWERER' || phase === 'CHOOSING' || phase === 'RESPONDING'} speaking={!!a && speaking.includes(a.userId)} />
+          <Seat role="Questioner" picking={phase === 'SELECT_QUESTIONER'} reel={spin} person={shownQ} spinning={rolling && phase === 'SELECT_QUESTIONER'} active={phase === 'SELECT_QUESTIONER' || phase === 'ASKING_LIVE' || phase === 'CONFIRMING'} speaking={!!q && speaking.includes(q.userId)} />
+          <Seat role="Answerer" picking={phase === 'SELECT_ANSWERER'} reel={spin} person={shownA} spinning={rolling && phase === 'SELECT_ANSWERER'} active={phase === 'SELECT_ANSWERER' || phase === 'CHOOSING' || phase === 'RESPONDING'} speaking={!!a && speaking.includes(a.userId)} />
         </div>
         <div className="flex min-h-28 w-full max-w-xl flex-col items-center justify-center gap-2">
           {!paused && phase === 'ROUND_END' && room.lastOutcome !== 'cancelled' && <div aria-hidden className="burst">{CONFETTI.map((style, i) => <i key={i} style={style} />)}</div>}
