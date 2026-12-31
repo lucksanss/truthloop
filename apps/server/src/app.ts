@@ -19,6 +19,7 @@ import type { Env } from './env';
 import { GameError } from './game/engine';
 import { createIdentity } from './identity';
 import { createDm, DmError } from './dm';
+import { createPhotos, looksLikeJpeg, MAX_PHOTO } from './photos';
 import { createRooms } from './rooms/manager';
 
 const COOKIE = 'tl_session';
@@ -32,6 +33,7 @@ export async function createApp(env: Env) {
   const db = createDb(env.DATABASE_URL, env.DATABASE_CA_CERT);
   const accounts = createAccounts(db, createIdentity(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY));
   const dm = await createDm(db);
+  const photos = await createPhotos(db);
   const rooms = createRooms(db, env.timings, env.ROOM_EMPTY_TTL_MS);
   const roomService = env.voice ? new RoomServiceClient(env.voice.url.replace(/^ws/, 'http'), env.voice.key, env.voice.secret) : null;
   const dropVoice = (roomId: string, userId: string) => void roomService?.removeParticipant(roomId, userId).catch(() => {});
@@ -46,6 +48,7 @@ export async function createApp(env: Env) {
   }));
   app.use(cors({ origin: env.origins, credentials: true }));
   app.use(express.json({ limit: '8kb' }));
+  app.use('/api/profile/photo', express.raw({ type: 'image/jpeg', limit: MAX_PHOTO }));
   app.use('/api', (req, res, next) => {
     res.set('Cache-Control', 'no-store');
     // Browsers always send Origin on cross-site writes; requiring a known one blocks CSRF.
@@ -58,7 +61,7 @@ export async function createApp(env: Env) {
     windowMs, limit: max, standardHeaders: 'draft-7', legacyHeaders: false,
     message: { error: 'rate_limited', message: 'Too many attempts. Wait a minute.' },
   });
-  app.use('/api', limit(300));
+  app.use('/api', limit(env.API_RATE_LIMIT));
 
   const setCookie = (res: Response, value: string, maxAgeMs: number) => res.append('Set-Cookie', stringifySetCookie({
     name: COOKIE, value, httpOnly: true, secure: env.cookieSecure, sameSite: 'lax', path: '/', maxAge: Math.floor(maxAgeMs / 1000),
@@ -95,7 +98,7 @@ export async function createApp(env: Env) {
     res.json({ ok: true });
   });
   app.get('/api/auth/me', auth, (req, res) => { res.json({ user: req.user }); });
-  app.post('/api/auth/password', limit(10), auth, async (req, res) => {
+  app.post('/api/auth/password', limit(Math.max(10, env.LOGIN_RATE_LIMIT)), auth, async (req, res) => {
     const body = changePasswordSchema.parse(req.body);
     const { token, maxAgeMs } = await accounts.changePassword(req.user!.id, body.currentPassword, body.newPassword);
     setCookie(res, token, maxAgeMs);
@@ -104,6 +107,22 @@ export async function createApp(env: Env) {
   app.put('/api/profile', player, async (req: Request, res: Response) => {
     const body = profileSchema.parse(req.body);
     res.json({ user: await accounts.updateProfile(req.user!.id, body.displayName, body.color) });
+  });
+
+  // Profile picture: a small JPEG the browser has already cropped and shrunk.
+  app.put('/api/profile/photo', player, async (req: Request, res: Response) => {
+    if (!looksLikeJpeg(req.body)) throw new HttpError(400, 'bad_photo', 'Send a JPEG picture under 200 KB.');
+    await photos.set(req.user!.id, req.body);
+    res.json({ ok: true });
+  });
+  app.delete('/api/profile/photo', player, async (req: Request, res: Response) => { await photos.remove(req.user!.id); res.json({ ok: true }); });
+  app.get('/api/avatar/:id', player, async (req: Request, res: Response) => {
+    const found = await photos.get(id(req));
+    if (!found) throw new HttpError(404, 'no_photo', 'No picture.');
+    const etag = `"${found.at}"`;
+    res.set({ 'Cache-Control': 'private, no-cache', ETag: etag, 'Content-Type': 'image/jpeg', 'Content-Disposition': 'inline' });
+    if (req.get('if-none-match') === etag) return void res.status(304).end();
+    res.send(found.data);
   });
 
   // One-time ticket so the socket can live on a different domain without third-party cookies.

@@ -20,7 +20,7 @@ const sockets: Socket[] = [];
 const env = () => loadEnv({
   NODE_ENV: 'test', DATABASE_URL: dbUrl, SUPABASE_URL: supabase.url, SUPABASE_SERVICE_ROLE_KEY: 'service-test', APP_ORIGINS: ORIGIN,
   LIVEKIT_URL: 'ws://127.0.0.1:7880', LIVEKIT_API_KEY: 'devkey', LIVEKIT_API_SECRET: 'secret-secret-secret-secret-secret',
-  SELECT_MS: '60', CHOOSE_MS: '600', ROUND_END_MS: '60', GRACE_MS: '700', HOST_GRACE_MS: '1400', LOGIN_RATE_LIMIT: '100',
+  SELECT_MS: '60', CHOOSE_MS: '600', ROUND_END_MS: '60', GRACE_MS: '700', HOST_GRACE_MS: '1400', LOGIN_RATE_LIMIT: '100', API_RATE_LIMIT: '5000',
 });
 async function start() {
   app = await createApp(env());
@@ -67,6 +67,7 @@ async function makeUser(username: string) {
   const c = new Client();
   await c.req('POST', '/api/auth/login', { username, password: made.body.password });
   const changed = await c.req('POST', '/api/auth/password', { currentPassword: made.body.password, newPassword: `${username}-password-123` });
+  if (!changed.body.user) throw new Error(`makeUser ${username}: ${changed.status} ${JSON.stringify(changed.body)}`);
   c.id = changed.body.user.id;
   return c;
 }
@@ -364,6 +365,36 @@ describe('direct messages', () => {
     for (let i = 0; i < 8; i++) results.push((await call(sa, 'dm:send', { to: bob.id, clientId: randomUUID(), text: `m${i}` })).ok);
     expect(results.filter((ok) => !ok).length).toBeGreaterThan(0);
     sockets.splice(0).forEach((x) => x.close());
+  });
+});
+
+describe('profile pictures', () => {
+  const jpeg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(400, 7)]);
+  const put = (c: Client, body: Buffer, type = 'image/jpeg') => fetch(`${base}/api/profile/photo`, { method: 'PUT', headers: { 'content-type': type, cookie: c.cookie, origin: ORIGIN }, body: new Uint8Array(body) });
+  const get = (c: Client, id: string, etag?: string) => fetch(`${base}/api/avatar/${id}`, { headers: { cookie: c.cookie, ...(etag ? { 'if-none-match': etag } : {}) } });
+
+  it('stores a small JPEG, shows it to other players and lets the owner remove it', async () => {
+    const [ann, bob] = [await makeUser('pic_a'), await makeUser('pic_b')];
+    expect((await get(bob, ann.id)).status).toBe(404);
+    expect((await put(ann, jpeg)).status).toBe(200);
+    const seen = await get(bob, ann.id);
+    expect(seen.status).toBe(200);
+    expect(seen.headers.get('content-type')).toBe('image/jpeg');
+    expect(Buffer.from(await seen.arrayBuffer()).equals(jpeg)).toBe(true);
+    expect((await get(bob, ann.id, seen.headers.get('etag')!)).status).toBe(304);
+    expect((await get(new Client(), ann.id)).status).toBe(401);
+    expect((await ann.req('DELETE', '/api/profile/photo')).status).toBe(200);
+    expect((await get(bob, ann.id)).status).toBe(404);
+  });
+
+  it('refuses things that are not small JPEGs, and writes from other origins', async () => {
+    const ann = await makeUser('pic_c');
+    expect((await put(ann, Buffer.from('<script>alert(1)</script>'.repeat(10)))).status).toBe(400);
+    expect((await put(ann, jpeg, 'text/html')).status).toBe(400);
+    expect((await put(ann, Buffer.concat([jpeg, Buffer.alloc(250_000)]))).status).toBe(413);
+    const evil = await fetch(`${base}/api/profile/photo`, { method: 'PUT', headers: { 'content-type': 'image/jpeg', cookie: ann.cookie, origin: 'https://evil.test' }, body: new Uint8Array(jpeg) });
+    expect(evil.status).toBe(403);
+    expect((await get(ann, ann.id)).status).toBe(404);
   });
 });
 

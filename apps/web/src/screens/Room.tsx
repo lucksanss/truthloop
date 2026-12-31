@@ -114,7 +114,7 @@ function PlayerButton({ m, room, voice, compact, onClick }: { m: MemberView; roo
   const ring = role === 'Questioner' ? 'ring-2 ring-accent' : role === 'Answerer' ? 'ring-2 ring-amber' : voice.speaking.includes(m.userId) ? 'ring-2 ring-txt' : '';
   return (
     <button onClick={onClick} aria-label={`${m.name}, ${tag}`} className={`flex rounded-xl ${compact ? 'min-w-11 flex-col items-center gap-0.5' : 'w-full items-center gap-2.5 p-2 text-left hover:bg-s2'} ${m.connected ? '' : 'opacity-60'}`}>
-      <Avatar name={m.name} color={m.color} size={36} className={`ring-offset-2 ring-offset-bg ${ring}`} />
+      <Avatar id={m.userId} name={m.name} color={m.color} size={36} className={`ring-offset-2 ring-offset-bg ${ring}`} />
       {compact ? <span className="max-w-14 truncate text-xs text-txt2">{m.name}</span>
         : <span className="min-w-0"><span className="block truncate font-semibold">{m.name}{m.isHost && <span className="ml-1 text-xs text-warn">Host</span>}</span><span className="block text-[13px] text-txt3">{tag}</span></span>}
     </button>
@@ -176,7 +176,7 @@ function Lobby({ room, meId, voice, act, select }: { room: RoomView; meId: strin
         <ul aria-label="Players" className="flex flex-col gap-2 xl:grid xl:grid-cols-2 xl:gap-3">
           {room.members.map((m) => (
             <li key={m.userId} className="seat-in"><button onClick={() => select(m.userId)} className="flex w-full items-center gap-3 rounded-2xl border-[3px] border-ink bg-s2 px-3 py-2.5 text-left shadow-[0_5px_0_var(--color-ink)]">
-              <span className={m.ready ? 'bob' : ''}><Avatar name={m.name} color={m.color} /></span>
+              <span className={m.ready ? 'bob' : ''}><Avatar id={m.userId} name={m.name} color={m.color} /></span>
               <span className="min-w-0 flex-1"><strong className="block truncate">{m.name}{m.userId === meId ? ' (you)' : ''}{m.isHost && <span className="ml-2 rounded-full border border-warn px-2 text-xs text-warn">Host</span>}</strong>
                 <span className="text-[13px] text-txt3">{!m.connected ? 'Reconnect aagudhu...' : voice.inVoice.includes(m.userId) ? (voice.speaking.includes(m.userId) ? 'Speaking' : 'In voice') : 'Connected'}</span></span>
               <span key={String(m.ready)} className={`text-[13px] font-bold ${m.ready ? 'stamp text-accent-text' : 'text-warn'}`}>{m.ready ? '✓ Ready' : 'Not Ready'}</span>

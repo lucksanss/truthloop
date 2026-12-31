@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ChevronLeft } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
@@ -12,11 +12,18 @@ export function Logo({ className = 'h-8 w-12' }: { className?: string }) {
     </svg>
   );
 }
-export function Avatar({ name, color, size = 40, square = false, className = '' }: { name: string; color: string; size?: number; square?: boolean; className?: string }) {
+/** Pictures that failed to load (people without one), so we do not ask again. `bust` changes when someone uploads. */
+const noPhoto = new Set<string>();
+let bust = 0;
+export const photoChanged = (id: string) => { noPhoto.delete(id); bust += 1; };
+
+export function Avatar({ name, color, size = 40, square = false, className = '', id }: { name: string; color: string; size?: number; square?: boolean; className?: string; id?: string }) {
+  const [failed, setFailed] = useState(id ? noPhoto.has(id) : true);
+  const show = id && !failed;
   return (
-    <span aria-hidden className={`grid shrink-0 place-items-center border-[3px] border-ink font-bold text-ink ${className}`}
+    <span aria-hidden className={`grid shrink-0 place-items-center overflow-hidden border-[3px] border-ink font-bold text-ink ${className}`}
       style={{ width: size, height: size, background: color, borderRadius: square ? '30%' : '50%', fontSize: size * 0.4 }}>
-      {name.trim().charAt(0).toUpperCase() || '?'}
+      {show ? <img src={`/api/avatar/${id}?b=${bust}`} alt="" className="size-full object-cover" draggable={false} onError={() => { noPhoto.add(id); setFailed(true); }} /> : name.trim().charAt(0).toUpperCase() || '?'}
     </span>
   );
 }

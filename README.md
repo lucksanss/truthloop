@@ -122,3 +122,6 @@ Also check once on Android Chrome, a Windows desktop browser, a screen reader, a
 - The in-game room chat is separate and unchanged.
 - An earlier build had a group chat and movie corner. They were removed; if your database has a `lounge_messages` table it is now unused and can be dropped manually.
 
+
+## Profile pictures
+Settings has Change photo / Remove photo. The browser crops the picture to a square and shrinks it to 256 px JPEG (about 20 KB) before upload; the server only accepts JPEGs under 200 KB and shows them to signed-in players only. Stored in the `profile_photos` table (created at startup; SQL in `supabase/migrations/20261230010000_photos.sql`). Without a picture, the coloured letter avatar is used. Not tested on a real iPhone yet.

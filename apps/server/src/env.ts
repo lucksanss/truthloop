@@ -30,6 +30,7 @@ const schema = z.object({
   GRACE_MS: z.coerce.number().int().default(30_000),
   HOST_GRACE_MS: z.coerce.number().int().default(60_000),
   LOGIN_RATE_LIMIT: z.coerce.number().int().default(10),
+  API_RATE_LIMIT: z.coerce.number().int().default(300),
 });
 
 export function loadEnv(source: Record<string, string | undefined> = process.env) {

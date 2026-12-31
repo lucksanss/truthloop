@@ -22,7 +22,7 @@ export function Home() {
       <header className="bar safe-t flex min-h-16 items-center gap-3 border-b-[3px] px-4">
         <span className="font-display flex-1 text-xl text-sun">TRUTHLOOP</span>
         {me!.role === 'admin' && <Link to="/admin" className="btn-ghost" aria-label="Admin"><Shield size={20} /></Link>}
-        <Link to="/settings" aria-label="Profile and settings" className="rounded-full"><Avatar name={me!.displayName} color={me!.color} size={44} /></Link>
+        <Link to="/settings" aria-label="Profile and settings" className="rounded-full"><Avatar id={me!.id} name={me!.displayName} color={me!.color} size={44} /></Link>
         <button className="btn-secondary w-11 px-0" aria-label="Logout" onClick={() => void logout()}><LogOut size={20} /></button>
       </header>
       <main className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-8 lg:grid lg:max-w-6xl lg:grid-cols-2 lg:content-center lg:items-center lg:gap-x-14 lg:px-8 lg:min-h-[calc(100dvh-4rem)]">

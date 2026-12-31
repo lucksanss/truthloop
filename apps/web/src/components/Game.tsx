@@ -52,7 +52,7 @@ function Seat({ role, person, spinning, speaking, active, picking }: { role: 'Qu
         {/* Round solid ring for the asker, soft square dashed ring for the answerer. */}
         <span aria-hidden className={`absolute inset-0 border-[3px] ${asker ? 'rounded-full border-ink' : 'rounded-[32%] border-dashed border-ink'} ${spinning ? 'ring-spin' : ''}`} />
         {/* A new key per face restarts the animation: whirling while picking, a thump when it stops. */}
-        <Avatar key={`${person?.userId}-${spinning}`} name={person?.name ?? '?'} color={person?.color ?? '#66726D'} square={!asker} size={56} className={`!size-[80%] !text-3xl sm:!text-5xl ${spinning ? 'reel' : picking && person ? 'landed' : person ? 'pop' : ''}`} />
+        <Avatar id={person?.userId} key={`${person?.userId}-${spinning}`} name={person?.name ?? '?'} color={person?.color ?? '#66726D'} square={!asker} size={56} className={`!size-[80%] !text-3xl sm:!text-5xl ${spinning ? 'reel' : picking && person ? 'landed' : person ? 'pop' : ''}`} />
         {picking && !spinning && person && <span aria-hidden className="shock" />}
       </span>
       <span className="w-full truncate text-center text-lg font-bold text-txt" data-testid={role.toLowerCase()}>{person?.name ?? '…'}</span>

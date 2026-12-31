@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { AVATAR_COLORS, type Me } from '@truthloop/shared';
-import { Alert, Avatar, Back } from '../components/ui';
+import { Alert, Avatar, Back, photoChanged } from '../components/ui';
 import { api } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { prefs, savePrefs } from '../lib/useVoice';
@@ -18,14 +18,41 @@ export default function Settings() {
     try { setMe((await api<{ user: Me }>('/profile', 'PUT', { displayName: name, color })).user); setStatus({ ok: true, text: 'Saved' }); }
     catch (err) { setStatus({ ok: false, text: (err as Error).message }); }
   }
+  const [pic, setPic] = useState(0);
+  const [busy, setBusy] = useState(false);
+  async function upload(file: File | undefined) {
+    if (!file) return;
+    setBusy(true); setStatus(null);
+    try {
+      const bitmap = await createImageBitmap(file).catch(() => { throw new Error('Intha picture-a open panna mudiyala. JPG illa PNG try pannunga.'); });
+      // Crop to a centred square and shrink, so the upload stays tiny.
+      const side = Math.min(bitmap.width, bitmap.height), size = 256;
+      const canvas = document.createElement('canvas'); canvas.width = size; canvas.height = size;
+      canvas.getContext('2d')!.drawImage(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, 0, 0, size, size);
+      const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/jpeg', 0.82));
+      if (!blob) throw new Error('Picture-a ready panna mudiyala.');
+      const res = await fetch('/api/profile/photo', { method: 'PUT', credentials: 'same-origin', headers: { 'content-type': 'image/jpeg' }, body: blob });
+      if (!res.ok) throw new Error(((await res.json().catch(() => ({}))) as { message?: string }).message ?? 'Upload aagala. Try again.');
+      photoChanged(me!.id); setPic((n) => n + 1); setStatus({ ok: true, text: 'Photo save aachu' });
+    } catch (err) { setStatus({ ok: false, text: (err as Error).message }); }
+    finally { setBusy(false); }
+  }
+  async function removePhoto() {
+    try { await api('/profile/photo', 'DELETE'); photoChanged(me!.id); setPic((n) => n + 1); setStatus({ ok: true, text: 'Photo remove aachu' }); }
+    catch (err) { setStatus({ ok: false, text: (err as Error).message }); }
+  }
   const check = 'flex min-h-11 items-center gap-3';
   return (
     <main className="page lg:grid lg:max-w-4xl lg:grid-cols-2 lg:items-start">
       <div className="flex flex-col gap-2 lg:col-span-2"><Back /><h1 className="text-3xl lg:text-4xl">Settings</h1></div>
       <form onSubmit={save} className="card flex flex-col gap-4 lg:row-span-3">
         <h2 className="text-lg">Profile</h2>
-        <div className="flex items-center gap-4"><Avatar name={name} color={color} size={64} />
+        <div className="flex items-center gap-4"><Avatar key={pic} id={me!.id} name={name} color={color} size={72} />
           <label className="min-w-0 flex-1 font-semibold">Display name<input className="field mt-1.5 font-normal" value={name} onChange={(e) => setName(e.target.value)} required maxLength={20} /></label>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <label className={`btn-secondary cursor-pointer ${busy ? 'opacity-60' : ''}`}>{busy ? 'Uploading…' : 'Change photo'}<input type="file" accept="image/*" className="sr-only" disabled={busy} onChange={(e) => { void upload(e.target.files?.[0]); e.target.value = ''; }} /></label>
+          <button type="button" className="btn-ghost" onClick={() => void removePhoto()}>Remove photo</button>
         </div>
         <div role="group" aria-label="Avatar color" className="flex flex-wrap gap-2">
           {AVATAR_COLORS.map((c, i) => (

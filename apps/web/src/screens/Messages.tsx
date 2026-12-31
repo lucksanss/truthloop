@@ -30,7 +30,7 @@ function ActiveNow({ people }: { people: Person[] }) {
       <ul className="flex gap-4 overflow-x-auto px-4">
         {people.map((p) => (
           <li key={p.id}><Link to={`/messages/${p.id}`} className="flex w-16 flex-col items-center gap-1">
-            <span className="relative"><Avatar name={p.name} color={p.color} size={52} /><Dot /></span>
+            <span className="relative"><Avatar id={p.id} name={p.name} color={p.color} size={52} /><Dot /></span>
             <span className="w-full truncate text-center text-[13px]">{p.name}</span></Link></li>
         ))}
       </ul>
@@ -48,7 +48,7 @@ function Inbox({ convos, active, onNew, online, now }: { convos: Convo[]; active
           <li key={c.id}>
             <Link to={`/messages/${c.id}`} aria-current={c.id === active ? 'page' : undefined}
               className={`flex min-h-[72px] items-center gap-3 px-4 py-2 transition-colors hover:bg-s2 ${c.id === active ? 'bg-s2' : ''}`}>
-              <span className="relative"><Avatar name={c.name} color={c.color} size={52} />{online.has(c.id) && <Dot />}</span>
+              <span className="relative"><Avatar id={c.id} name={c.name} color={c.color} size={52} />{online.has(c.id) && <Dot />}</span>
               <span className="min-w-0 flex-1">
                 <span className={`block truncate ${c.unread ? 'font-bold' : 'font-semibold'}`}>{c.name}</span>
                 <span className={`block truncate text-[14px] ${c.unread ? 'font-semibold text-txt' : 'text-txt2'}`}>{c.mine ? 'You: ' : ''}{c.text} · {ago(c.createdAt)}</span>
@@ -81,7 +81,7 @@ function Picker({ onClose }: { onClose(): void }) {
         {people && shown.length === 0 && <li className="p-6 text-center text-txt2">Yaarum kidaikkala.</li>}
         {shown.map((p) => (
           <li key={p.id}><button className="flex min-h-16 w-full items-center gap-3 px-4 py-2 text-left hover:bg-s2" onClick={() => { onClose(); go(`/messages/${p.id}`); }}>
-            <Avatar name={p.name} color={p.color} size={44} /><span className="font-semibold">{p.name}</span></button></li>
+            <Avatar id={p.id} name={p.name} color={p.color} size={44} /><span className="font-semibold">{p.name}</span></button></li>
         ))}
       </ul>
     </div>
@@ -115,7 +115,7 @@ function Thread({ id }: { id: string }) {
     <section className="flex min-h-0 flex-1 flex-col" aria-label={person ? `Chat with ${person.name}` : 'Chat'}>
       <header className="flex min-h-16 items-center gap-3 border-b-[3px] border-ink px-3">
         <Link to="/messages" className="btn-ghost w-11 px-0 lg:hidden" aria-label="Back to messages"><ChevronLeft /></Link>
-        {person && <><span className="relative"><Avatar name={person.name} color={person.color} size={40} />{activeNow.has(id) && <Dot />}</span><span className="min-w-0"><h2 className="truncate text-lg leading-tight">{person.name}</h2>{activeNow.has(id) && <span className="text-[13px] text-txt2">Active now</span>}</span></>}
+        {person && <><span className="relative"><Avatar id={person.id} name={person.name} color={person.color} size={40} />{activeNow.has(id) && <Dot />}</span><span className="min-w-0"><h2 className="truncate text-lg leading-tight">{person.name}</h2>{activeNow.has(id) && <span className="text-[13px] text-txt2">Active now</span>}</span></>}
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3" role="log" aria-live="polite">
         {thread.length === 0 && !error && person && <p className="mt-10 text-center text-txt2">{person.name}-kitta “Hi” sollunga.</p>}

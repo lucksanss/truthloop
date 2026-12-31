@@ -16,7 +16,7 @@ export default function Chat({ messages, send, onClose, inline = false, title = 
         {messages.length === 0 && <li className="m-auto text-center text-txt3"><strong className="text-txt">Chat empty-ah irukku.</strong><br />{hint}</li>}
         {messages.map((m) => (
           <li key={`${m.senderId}:${m.clientId}`} className="bubble flex gap-2.5">
-            <Avatar name={m.senderName} color={m.color} size={28} />
+            <Avatar id={m.senderId} name={m.senderName} color={m.color} size={28} />
             <div className="min-w-0"><span className="font-semibold">{m.senderName}</span> <time className="text-xs text-txt3">{new Date(m.createdAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</time>
               <p className={`break-words whitespace-pre-wrap ${m.status === 'sending' ? 'text-txt3' : 'text-txt2'}`}>{m.text}</p>
               {m.status === 'failed' && <button className="btn-secondary border-danger text-danger" onClick={() => send(m.text, m.clientId)}>Message send aagala. Retry pannunga.</button>}
