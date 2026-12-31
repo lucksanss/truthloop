@@ -108,3 +108,5 @@ dialog[open] { animation: seat-in 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
 @keyframes land-zoom { 0% { transform: scale(0.2) rotate(-200deg); opacity: 0; } 70% { transform: scale(1.15) rotate(8deg); opacity: 1; } 100% { transform: none; } }
 
 .shock-2 { animation-delay: 0.18s; border-color: #8b7bff; }
+
+.title-tag { animation: pop 0.5s 0.2s cubic-bezier(0.22, 1, 0.36, 1) backwards; }

@@ -10,7 +10,7 @@ import { AccessToken, RoomServiceClient, TrackSource } from 'livekit-server-sdk'
 import { Server, type Socket } from 'socket.io';
 import { z } from 'zod';
 import {
-  actionEnvelope, changePasswordSchema, chatSchema, createUserSchema, deleteUserSchema, enterSchema, joinSchema, loginSchema, dmSendSchema, dmWithSchema,
+  actionEnvelope, changePasswordSchema, chatSchema, createUserSchema, deleteUserSchema, enterSchema, joinSchema, loginSchema, dmSendSchema, dmWithSchema, titleSchema,
   profileSchema, reportSchema, roomSettingsSchema, updateUserSchema, type Ack, type Me,
 } from '@truthloop/shared';
 import { createAccounts, HttpError } from './accounts';
@@ -19,6 +19,7 @@ import type { Env } from './env';
 import { GameError } from './game/engine';
 import { createIdentity } from './identity';
 import { createDm, DmError } from './dm';
+import { createTitles } from './titles';
 import { createPhotos, looksLikeJpeg, MAX_PHOTO } from './photos';
 import { createRooms } from './rooms/manager';
 
@@ -34,6 +35,7 @@ export async function createApp(env: Env) {
   const accounts = createAccounts(db, createIdentity(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY));
   const dm = await createDm(db);
   const photos = await createPhotos(db);
+  const titles = await createTitles(db);
   const rooms = createRooms(db, env.timings, env.ROOM_EMPTY_TTL_MS);
   const roomService = env.voice ? new RoomServiceClient(env.voice.url.replace(/^ws/, 'http'), env.voice.key, env.voice.secret) : null;
   const dropVoice = (roomId: string, userId: string) => void roomService?.removeParticipant(roomId, userId).catch(() => {});
@@ -109,6 +111,12 @@ export async function createApp(env: Env) {
     res.json({ user: await accounts.updateProfile(req.user!.id, body.displayName, body.color) });
   });
 
+  // Funny titles that players choose for themselves.
+  app.get('/api/titles', player, async (_req: Request, res: Response) => { res.json({ titles: await titles.all() }); });
+  app.put('/api/profile/title', player, async (req: Request, res: Response) => {
+    await titles.set(req.user!.id, titleSchema.parse(req.body).title);
+    res.json({ ok: true });
+  });
   // Profile picture: a small JPEG the browser has already cropped and shrunk.
   app.put('/api/profile/photo', player, async (req: Request, res: Response) => {
     if (!looksLikeJpeg(req.body)) throw new HttpError(400, 'bad_photo', 'Send a JPEG picture under 200 KB.');

@@ -93,3 +93,7 @@ body::after { content: ''; position: fixed; inset: 0; z-index: -1; pointer-event
 .slab.\!bg-pink { background: linear-gradient(150deg, #5a3fd0, #2c2a8a) !important; }
 .tile { color: #fff; border: 1px solid #ffffff40 !important; box-shadow: 0 0 18px #8b7bff66 !important; }
 .tile.bg-sun { background: #7a5cff; } .tile.bg-accent { background: #4d6bff; } .tile.bg-cream { background: #a24cf0; }
+
+/* Credits sit in the bottom edge of every screen, inside the padding under the bottom bars. */
+.credits { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; margin: 0; padding: 0 8px calc(1px + env(safe-area-inset-bottom) * 0.3); text-align: center; font-size: 9px; line-height: 11px; color: #cfcbf5; opacity: 0.7; pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 0 4px #000, 0 0 2px #000; }
+@media (max-width: 380px) { .credits { white-space: normal; font-size: 8px; line-height: 10px; } }

@@ -28,6 +28,8 @@ const displayName = z.string().trim().min(1).max(20);
 export const passwordSchema = z.string().min(10, 'At least 10 characters').max(72);
 export const loginSchema = z.object({ username: z.string().trim().toLowerCase().min(1).max(20), password: z.string().min(1).max(72) });
 export const changePasswordSchema = z.object({ currentPassword: z.string().min(1).max(72), newPassword: passwordSchema });
+/** A title players pick for themselves: plain text, no control characters. */
+export const titleSchema = z.object({ title: z.string().trim().max(24).regex(/^[^\p{Cc}<>]*$/u) });
 export const profileSchema = z.object({ displayName, color: z.enum(AVATAR_COLORS) });
 export const createUserSchema = z.object({ username, displayName, role: z.enum(['admin', 'player']), adminPassword: z.string().max(72).optional() });
 export const updateUserSchema = z.object({ username: username.optional(), displayName: displayName.optional(), role: z.enum(['admin', 'player']).optional(), status: z.enum(['active', 'disabled']).optional(), adminPassword: z.string().max(72).optional() });

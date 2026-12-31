@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { MessageCircleQuestion, Zap } from 'lucide-react';
 import type { Action, MemberView, Phase, RoomView } from '@truthloop/shared';
 import { Avatar, Logo } from './ui';
+import { useTitles } from '../lib/useTitles';
 
 /** Server-clock countdown. */
 function useRemaining(deadline: number | null, offset: { current: number }) {
@@ -71,7 +72,7 @@ function SpotlightFx({ reel, landed }: { reel: Reel; landed: boolean }) {
   );
 }
 
-function Seat({ role, person, spinning, speaking, active, picking, reel }: { role: 'Questioner' | 'Answerer'; person: MemberView | undefined; spinning: boolean; speaking: boolean; active: boolean; picking: boolean; reel?: Reel }) {
+function Seat({ role, person, spinning, speaking, active, picking, reel, title }: { title?: string; role: 'Questioner' | 'Answerer'; person: MemberView | undefined; spinning: boolean; speaking: boolean; active: boolean; picking: boolean; reel?: Reel }) {
   const asker = role === 'Questioner';
   return (
     <section aria-label={role} data-active={active} className={`seat flex min-w-0 flex-1 flex-col items-center gap-2.5 slab rounded-[28px] border-[3px] border-ink px-1.5 py-4 sm:p-6 ${asker ? 'bg-accent' : 'bg-amber'}`}>
@@ -85,6 +86,7 @@ function Seat({ role, person, spinning, speaking, active, picking, reel }: { rol
         {picking && !spinning && person && <><span aria-hidden className="shock" /><span aria-hidden className="shock shock-2" /></>}
       </span>
       <span className="w-full truncate text-center text-lg font-bold text-txt" data-testid={role.toLowerCase()}>{person?.name ?? '…'}</span>
+      {title && !spinning && <span className="title-tag max-w-full truncate rounded-full bg-black/25 px-3 py-0.5 text-[13px] font-semibold">“{title}”</span>}
       <span className="flex min-h-5 items-center gap-1.5 text-[13px] font-semibold">
         {speaking ? <><span aria-hidden className="bars flex h-4 items-center gap-0.5"><span /><span /><span /></span>Speaking</> : person && !person.connected ? <span>Reconnect aagudhu...</span> : null}
       </span>
@@ -101,6 +103,7 @@ export default function Game({ room, meId, offset, speaking, act }: { room: Room
   const [busy, setBusy] = useState(false);
   const run = async (a: Action) => { setBusy(true); await act(a); setBusy(false); };
 
+  const nick = useTitles(room.phase);
   const find = (id: string | null | undefined) => room.members.find((m) => m.userId === id);
   const q = find(room.turn?.questionerId), a = find(room.turn?.answererId);
   const isQ = !!q && q.userId === meId, isA = !!a && a.userId === meId;
@@ -156,8 +159,8 @@ export default function Game({ room, meId, offset, speaking, act }: { room: Room
         </div>
         <div className="relative flex w-full max-w-2xl items-stretch gap-2 sm:gap-8">
           <span aria-hidden className="absolute top-1/2 left-1/2 z-10 grid size-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-[3px] border-ink bg-bg"><Logo className="h-5 w-7" /></span>
-          <Seat role="Questioner" picking={phase === 'SELECT_QUESTIONER'} reel={spin} person={shownQ} spinning={rolling && phase === 'SELECT_QUESTIONER'} active={phase === 'SELECT_QUESTIONER' || phase === 'ASKING_LIVE' || phase === 'CONFIRMING'} speaking={!!q && speaking.includes(q.userId)} />
-          <Seat role="Answerer" picking={phase === 'SELECT_ANSWERER'} reel={spin} person={shownA} spinning={rolling && phase === 'SELECT_ANSWERER'} active={phase === 'SELECT_ANSWERER' || phase === 'CHOOSING' || phase === 'RESPONDING'} speaking={!!a && speaking.includes(a.userId)} />
+          <Seat role="Questioner" picking={phase === 'SELECT_QUESTIONER'} reel={spin} title={shownQ ? nick[shownQ.userId] : undefined} person={shownQ} spinning={rolling && phase === 'SELECT_QUESTIONER'} active={phase === 'SELECT_QUESTIONER' || phase === 'ASKING_LIVE' || phase === 'CONFIRMING'} speaking={!!q && speaking.includes(q.userId)} />
+          <Seat role="Answerer" picking={phase === 'SELECT_ANSWERER'} reel={spin} title={shownA ? nick[shownA.userId] : undefined} person={shownA} spinning={rolling && phase === 'SELECT_ANSWERER'} active={phase === 'SELECT_ANSWERER' || phase === 'CHOOSING' || phase === 'RESPONDING'} speaking={!!a && speaking.includes(a.userId)} />
         </div>
         <div className="flex min-h-28 w-full max-w-xl flex-col items-center justify-center gap-2">
           {!paused && phase === 'ROUND_END' && room.lastOutcome !== 'cancelled' && <div aria-hidden className="burst">{CONFETTI.map((style, i) => <i key={i} style={style} />)}</div>}

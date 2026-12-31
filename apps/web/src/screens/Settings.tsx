@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { AVATAR_COLORS, type Me } from '@truthloop/shared';
 import { Alert, Avatar, Back, photoChanged } from '../components/ui';
 import { api } from '../lib/api';
@@ -10,12 +10,14 @@ export default function Settings() {
   const { me, setMe, logout } = useAuth();
   const [name, setName] = useState(me!.displayName);
   const [color, setColor] = useState(me!.color);
+  const [title, setTitle] = useState('');
+  useEffect(() => { api<{ titles: Record<string, string> }>('/titles').then((r) => setTitle(r.titles[me!.id] ?? ''), () => {}); }, [me]);
   const [audio, setAudio] = useState(prefs);
   const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
   const change = (patch: Partial<typeof audio>) => { const next = { ...audio, ...patch }; setAudio(next); savePrefs(next); };
   async function save(e: FormEvent) {
     e.preventDefault();
-    try { setMe((await api<{ user: Me }>('/profile', 'PUT', { displayName: name, color })).user); setStatus({ ok: true, text: 'Saved' }); }
+    try { await api('/profile/title', 'PUT', { title }); setMe((await api<{ user: Me }>('/profile', 'PUT', { displayName: name, color })).user); setStatus({ ok: true, text: 'Saved' }); }
     catch (err) { setStatus({ ok: false, text: (err as Error).message }); }
   }
   const [pic, setPic] = useState(0);
@@ -50,6 +52,7 @@ export default function Settings() {
         <div className="flex items-center gap-4"><Avatar key={pic} id={me!.id} name={name} color={color} size={72} />
           <label className="min-w-0 flex-1 font-semibold">Display name<input className="field mt-1.5 font-normal" value={name} onChange={(e) => setName(e.target.value)} required maxLength={20} /></label>
         </div>
+        <label className="font-semibold">Funny title (optional)<input className="field mt-1.5 font-normal" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={24} placeholder="e.g. Banana Boss" /><span className="mt-1 block text-[13px] font-normal text-txt3">Game-la un per pakkathula kaattum. Neenga thaan choose pannanum.</span></label>
         <div className="flex flex-wrap gap-2">
           <label className={`btn-secondary cursor-pointer ${busy ? 'opacity-60' : ''}`}>{busy ? 'Uploading…' : 'Change photo'}<input type="file" accept="image/*" className="sr-only" disabled={busy} onChange={(e) => { void upload(e.target.files?.[0]); e.target.value = ''; }} /></label>
           <button type="button" className="btn-ghost" onClick={() => void removePhoto()}>Remove photo</button>

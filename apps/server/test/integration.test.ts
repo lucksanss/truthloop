@@ -368,6 +368,19 @@ describe('direct messages', () => {
   });
 });
 
+describe('funny titles', () => {
+  it('lets players set and clear only their own title, and rejects markup', async () => {
+    const [ann, bob] = [await makeUser('ttl_a'), await makeUser('ttl_b')];
+    expect((await ann.req('PUT', '/api/profile/title', { title: '  Banana Boss ' })).status).toBe(200);
+    expect((await bob.req('GET', '/api/titles')).body.titles[ann.id]).toBe('Banana Boss');
+    expect((await bob.req('PUT', '/api/profile/title', { title: '<img src=x>' })).status).toBe(400);
+    expect((await bob.req('PUT', '/api/profile/title', { title: 'x'.repeat(25) })).status).toBe(400);
+    expect((await new Client().req('GET', '/api/titles')).status).toBe(401);
+    await ann.req('PUT', '/api/profile/title', { title: '' });
+    expect((await bob.req('GET', '/api/titles')).body.titles[ann.id]).toBeUndefined();
+  });
+});
+
 describe('profile pictures', () => {
   const jpeg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(400, 7)]);
   const put = (c: Client, body: Buffer, type = 'image/jpeg') => fetch(`${base}/api/profile/photo`, { method: 'PUT', headers: { 'content-type': type, cookie: c.cookie, origin: ORIGIN }, body: new Uint8Array(body) });

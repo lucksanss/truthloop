@@ -51,6 +51,7 @@ export default function App() {
   return (
     <>
       <Banners />
+      <p className="credits" aria-label="Credits">Made by Lucksan · Co-authored by Claude · Planned by ChatGPT · Designed by Vaish__</p>
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/game" element={<Guard><Home /></Guard>} />
