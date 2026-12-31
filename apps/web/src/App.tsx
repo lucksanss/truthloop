@@ -23,7 +23,15 @@ function Guard({ children, admin }: { children: ReactNode; admin?: boolean }) {
 function Banners() {
   const { pathname } = useLocation();
   const [online, setOnline] = useState(navigator.onLine);
-  const { needRefresh: [needRefresh], updateServiceWorker } = useRegisterSW();
+  const { needRefresh: [needRefresh], updateServiceWorker } = useRegisterSW({
+    // Look for a new version every few minutes and whenever the app comes back to the front.
+    onRegisteredSW(_url, registration) {
+      if (!registration) return;
+      const check = () => { if (navigator.onLine) void registration.update().catch(() => {}); };
+      window.setInterval(check, 5 * 60_000);
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
+    },
+  });
   useEffect(() => {
     const update = () => setOnline(navigator.onLine);
     window.addEventListener('online', update); window.addEventListener('offline', update);
