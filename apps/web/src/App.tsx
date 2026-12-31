@@ -47,7 +47,30 @@ function Banners() {
   );
 }
 
+/** Panels, seats and cards lean towards the finger or pointer, so the screen feels like it has depth. */
+function useTilt3d() {
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let current: HTMLElement | null = null;
+    const clear = () => { if (current) { current.style.setProperty('--rx', '0deg'); current.style.setProperty('--ry', '0deg'); current.classList.remove('tilting'); current = null; } };
+    const move = (e: PointerEvent) => {
+      const el = (e.target as HTMLElement | null)?.closest<HTMLElement>('.card, .seat, .pick-card');
+      if (el !== current) clear();
+      if (!el || el.matches(':disabled')) return;
+      current = el; el.classList.add('tilt3d', 'tilting');
+      const r = el.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+      el.style.setProperty('--ry', `${(x * 14).toFixed(1)}deg`); el.style.setProperty('--rx', `${(-y * 14).toFixed(1)}deg`);
+    };
+    window.addEventListener('pointermove', move, { passive: true });
+    window.addEventListener('pointerdown', move, { passive: true });
+    window.addEventListener('pointerup', clear); window.addEventListener('pointercancel', clear); document.addEventListener('pointerleave', clear);
+    return () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerdown', move); window.removeEventListener('pointerup', clear); window.removeEventListener('pointercancel', clear); document.removeEventListener('pointerleave', clear); };
+  }, []);
+}
+
 export default function App() {
+  useTilt3d();
   return (
     <>
       <Banners />

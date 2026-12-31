@@ -38,10 +38,10 @@
 .stage[data-focus='q']::before, .stage[data-focus='a']::after, .stage[data-focus='both']::before, .stage[data-focus='both']::after { opacity: 1; animation: breathe 3s ease-in-out infinite; }
 @keyframes breathe { 50% { transform: scale(1.12); } }
 
-.seat { box-shadow: 0 6px 0 var(--color-ink); transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s, filter 0.3s; }
-.seat[data-active='true'] { transform: translateY(-8px) rotate(-1.5deg); box-shadow: 0 12px 0 var(--color-ink); }
-.seat[data-active='true'] + span + .seat, .seat + .seat[data-active='true'] { rotate: 1.5deg; }
-.seat[data-active='false'] { filter: saturate(0.7) brightness(0.82); transform: scale(0.95); }
+.seat { transition: translate 0.45s cubic-bezier(0.22, 1, 0.36, 1), scale 0.45s cubic-bezier(0.22, 1, 0.36, 1), rotate 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s, filter 0.3s; }
+.seat[data-active='true'] { translate: 0 -10px; rotate: z -1.5deg; }
+.seat[data-active='true'] + span + .seat, .seat + .seat[data-active='true'] { rotate: z 1.5deg; }
+.seat[data-active='false'] { filter: saturate(0.7) brightness(0.8); scale: 0.95; }
 
 .step-now { animation: step-now 1.2s ease-in-out infinite; }
 @keyframes step-now { 50% { opacity: 0.35; } }
@@ -52,10 +52,10 @@
 @keyframes urgent { 50% { transform: scale(1.14); } }
 
 /* Truth and Dare are dealt like two cards. */
-.pick { --tilt: -3deg; transform: rotate(var(--tilt)); animation: deal 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards; transition: transform 0.2s, box-shadow 0.2s; }
-.pick + .pick { --tilt: 3deg; animation-delay: 0.08s; }
-.pick:enabled:hover { transform: rotate(0deg) translateY(-6px); }
-.pick:enabled:active { transform: scale(0.95); }
+.pick { --tilt: -3deg; rotate: z var(--tilt); animation: deal3d 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards; transition: translate 0.2s, scale 0.2s, rotate 0.2s, box-shadow 0.2s; }
+.pick + .pick { --tilt: 3deg; animation-delay: 0.1s; }
+.pick:enabled:hover { rotate: z 0deg; translate: 0 -6px; }
+.pick:enabled:active { scale: 0.95; }
 @keyframes deal { from { transform: translateY(70px) scale(0.6); opacity: 0; } }
 .pick svg { animation: none; }
 @keyframes wiggle { 0%, 70%, 100% { transform: rotate(0); } 76% { transform: rotate(-14deg) scale(1.2); } 84% { transform: rotate(12deg) scale(1.2); } 92% { transform: rotate(-6deg); } }
@@ -110,3 +110,31 @@ dialog[open] { animation: seat-in 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
 .shock-2 { animation-delay: 0.18s; border-color: #8b7bff; }
 
 .title-tag { animation: pop 0.5s 0.2s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+
+/* ---- 3D ---- */
+/* Panels tilt towards the pointer (set by the listener in App.tsx) and their contents float above them. */
+.tilt3d { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transform-style: preserve-3d; transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform; }
+.tilt3d.tilting { transition: transform 0.05s linear; }
+.seat .seat-face, .seat > .font-display { transform: translateZ(34px); }
+.seat > span[data-testid], .seat .title-tag { transform: translateZ(22px); }
+.card.tilt3d > * { transform: translateZ(14px); }
+.pick-card > * { transform: translateZ(24px); }
+/* Cards are dealt in with a 3D swing. */
+@keyframes deal3d { from { transform: perspective(700px) translateY(60px) rotateX(70deg) rotateY(-40deg) scale(0.7); opacity: 0; } }
+/* Screens swing in from depth. */
+main, .page { animation: depth-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+@keyframes depth-in { from { transform: perspective(1000px) translateZ(-80px) rotateX(6deg); opacity: 0; } }
+/* The logo turns slowly like a coin. */
+.logo3d { animation: coin 7s ease-in-out infinite; transform-style: preserve-3d; filter: drop-shadow(0 10px 18px #2f6bff66); }
+@keyframes coin { 0%, 100% { transform: perspective(500px) rotateY(-22deg) rotateX(6deg); } 50% { transform: perspective(500px) rotateY(22deg) rotateX(-6deg); } }
+/* Stars drift at two depths. */
+body::after { animation: stars 60s linear infinite; }
+@keyframes stars { to { transform: translateY(-40px) translateX(20px); } }
+/* The orbit spotlight lies on a tilted plane, like a ring seen at an angle. */
+.fx-orbit { transform: rotateX(62deg); }
+@keyframes orbit { to { transform: rotateX(62deg) rotateZ(360deg); } }
+.fx-orbit, .fx-orbiter { transform-style: preserve-3d; }
+.fx-orbiter > span { display: block; animation: counter-orbit3d 2.2s linear infinite; }
+@keyframes counter-orbit3d { from { transform: rotateZ(0) rotateX(-62deg); } to { transform: rotateZ(-360deg) rotateX(-62deg); } }
+.fx-orbiter { filter: drop-shadow(0 6px 6px #000a); }
+@keyframes lift-in { from { transform: perspective(600px) rotateX(-60deg); opacity: 0; } }
