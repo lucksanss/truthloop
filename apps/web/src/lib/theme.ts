@@ -21,7 +21,13 @@ const write = (k: string, v: string | null) => { try { if (v === null) localStor
 
 export const currentTheme = () => { const t = read(THEME_KEY); return THEMES.some((x) => x.id === t) ? t! : 'noir'; };
 export const currentCss = () => read(CSS_KEY) ?? '';
-export function setTheme(id: string) { document.documentElement.dataset.theme = id; write(THEME_KEY, id); }
+export function setTheme(id: string) {
+  document.documentElement.dataset.theme = id;
+  // A preset must not be visually overridden by an old custom stylesheet.
+  document.getElementById('tl-custom')?.remove();
+  write(CSS_KEY, null);
+  write(THEME_KEY, id);
+}
 export function setCustomCss(css: string) {
   const clean = cleanCss(css).trim();
   let el = document.getElementById('tl-custom');
