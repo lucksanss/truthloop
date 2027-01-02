@@ -6,6 +6,7 @@ import Admin from './screens/Admin';
 import { CreateRoom, Home, JoinRoom } from './screens/Home';
 import Login, { ChangePassword } from './screens/Login';
 import RoomScreen from './screens/Room';
+import Download from './screens/Download';
 import Messages from './screens/Messages';
 import Settings from './screens/Settings';
 
@@ -77,6 +78,7 @@ export default function App() {
       <p className="credits" aria-label="Credits">Made by Lucksan · Co-authored by Claude · Planned by ChatGPT · Designed by Vaish__</p>
       <Routes>
         <Route path="/login" element={<Login />} />
+        <Route path="/download" element={<Download />} />
         <Route path="/game" element={<Guard><Home /></Guard>} />
         <Route path="/game/create" element={<Guard><CreateRoom /></Guard>} />
         <Route path="/join/:code?" element={<Guard><JoinRoom /></Guard>} />

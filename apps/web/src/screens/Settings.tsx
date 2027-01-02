@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { AVATAR_COLORS, type Me } from '@truthloop/shared';
 import { Alert, Avatar, Back, photoChanged } from '../components/ui';
 import Look from '../components/Look';
@@ -73,6 +74,7 @@ export default function Settings() {
         <p className="text-[13px] text-txt3">Microphone, speaker and volume are chosen in the room after joining voice.</p>
       </section>
       <Look />
+      <section className="card flex flex-wrap items-center gap-3"><div className="min-w-0 flex-1"><h2 className="text-xl">Apps</h2><p className="text-txt2">Windows, Android and iPhone downloads.</p></div><Link to="/download" className="btn-secondary">Get the app</Link></section>
       <section className="card">
         <h2 className="mb-3 text-lg">Account</h2>
         <dl className="grid grid-cols-2 gap-2"><dt className="text-txt3">Username</dt><dd>{me!.username}</dd><dt className="text-txt3">Role</dt><dd className="capitalize">{me!.role}</dd><dt className="text-txt3">Created</dt><dd>{new Date(me!.createdAt).toLocaleDateString()}</dd></dl>

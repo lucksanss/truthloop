@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
-import { Navigate, useLocation } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
 import type { Me } from '@truthloop/shared';
 import { Alert, Logo } from '../components/ui';
 import { api, ApiError } from '../lib/api';
@@ -58,6 +58,7 @@ export default function Login() {
         <button className="btn-primary" disabled={busy}>{busy ? 'Login aagudhu...' : 'Login'}</button>
       </form>
       <p className="text-center text-[13px] text-txt3">Sign-up illa. Unga host account create pannuvaaru.</p>
+      <Link to="/download" className="btn-secondary mx-auto">Get the app (Windows, Android, iPhone)</Link>
     </main>
   );
 }

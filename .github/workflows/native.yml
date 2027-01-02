@@ -72,6 +72,12 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with: { path: dist }
+      - name: Give the files fixed names so the download links never change
+        run: |
+          mkdir -p out
+          cp dist/TRUTHLOOP-windows/*.exe out/TRUTHLOOP-windows.exe
+          cp "$(find dist/TRUTHLOOP-android -name '*.apk' | head -1)" out/TRUTHLOOP-android.apk
+          ls -la out
       - name: Publish to the apps release
         uses: softprops/action-gh-release@v2
         with:
@@ -83,5 +89,5 @@ jobs:
             iPhone: open the site in Safari, Share, Add to Home Screen.
             All of them play in the same rooms.
           files: |
-            dist/TRUTHLOOP-windows/*.exe
-            dist/TRUTHLOOP-android/**/*.apk
+            out/TRUTHLOOP-windows.exe
+            out/TRUTHLOOP-android.apk

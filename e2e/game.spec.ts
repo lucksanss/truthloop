@@ -67,6 +67,11 @@ test('host creates accounts, three players share a game, reconnect and chat', as
   await admin.goto('/admin');
   await expect(admin).toHaveURL(/\/login/);
   await noOverflow(admin, 'login');
+  await admin.goto('/download');
+  await expect(admin.getByRole('link', { name: 'Download for Windows' })).toHaveAttribute('href', /TRUTHLOOP-windows\.exe$/);
+  await expect(admin.getByRole('link', { name: 'Download for Android' })).toHaveAttribute('href', /TRUTHLOOP-android\.apk$/);
+  await noOverflow(admin, 'download');
+  await admin.goto('/admin');
   await signIn(admin, 'host', 'wrong-password-000');
   await expect(admin.getByRole('alert')).toContainText('Check your username');
   await signIn(admin, 'host', 'e2e-temporary-password');
