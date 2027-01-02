@@ -125,3 +125,14 @@ Also check once on Android Chrome, a Windows desktop browser, a screen reader, a
 
 ## Profile pictures
 Settings has Change photo / Remove photo. The browser crops the picture to a square and shrinks it to 256 px JPEG (about 20 KB) before upload; the server only accepts JPEGs under 200 KB and shows them to signed-in players only. Stored in the `profile_photos` table (created at startup; SQL in `supabase/migrations/20261230010000_photos.sql`). Without a picture, the coloured letter avatar is used. Not tested on a real iPhone yet.
+
+## Themes and custom CSS
+Settings has a **Look** section: five built-in themes (Emerald Noir, Aurora Night, Nebula, Crimson Velvet, Midnight Ice) and a Custom CSS box. The choice is saved in the browser on that device only. Themes are just CSS variables (`apps/web/src/themes.css`). The Custom CSS box has a **Copy Claude prompt** button: paste the prompt into Claude, describe a look, paste the CSS it returns and tap Apply. There is no Claude API call inside the app (that would need a paid API key on the server); custom CSS is cleaned in the browser, so `url()`, `@import`, and `@font-face` are removed, and it never leaves the device.
+
+## Windows and Android apps (Rust, Tauri 2)
+`native/` is a small Tauri (Rust) shell that opens the hosted game, so phones, PCs and the iPhone web app all play in the same rooms and site updates reach the apps without a new download. `.github/workflows/native.yml` builds a Windows installer (.exe) and an Android APK on GitHub; pushes to `main` publish them on the **apps-latest** release.
+- The server address is in `native/splash/index.html` (`SERVER`). Change it if you move the server.
+- Windows is unsigned, so Windows SmartScreen asks for More info, then Run anyway.
+- The Android APK is arm64 and debug-signed, so it installs directly but each build has a new signature: uninstall the old one before installing a new build. Microphone permission is added for voice chat.
+- Built on GitHub's servers and confirmed to compile; not yet opened on a real phone or PC by the author.
+- iPhone: use the web app (Safari, Share, Add to Home Screen). A native iOS app would need an Apple developer account.
