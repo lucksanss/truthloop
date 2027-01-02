@@ -25,22 +25,26 @@ button{margin-top:1.25rem;padding:.75rem 1.5rem;border-radius:999px;border:1px s
 <main>
 <div class="ring" aria-hidden="true"></div>
 <h1>TRUTH<b>LOOP</b></h1>
-<p id="msg" role="status" aria-live="polite">Connecting to server...</p>
-<button id="retry" type="button">Try now</button>
+<p id="msg" role="status" aria-live="polite">Server-ku connect aagudhu... First time konjam neram aagalaam.</p>
+<button id="retry" type="button" hidden>Retry</button>
 <p class="hint" id="hint">Connecting automatically. Keep this screen open.</p>
 </main>
 
 <script>
-const SERVER='https://truthloop-75at.onrender.com';
-
-function openGame(){
-  window.location.replace(SERVER);
+// The game lives on the server, so updates to the site reach this app without a new download.
+// The free server sleeps when idle, so wait for it to wake up before opening it.
+const SERVER = 'https://truthloop-75at.onrender.com';
+const msg = document.getElementById('msg'), retry = document.getElementById('retry');
+async function go() {
+  retry.hidden = true; let tries = 0;
+  while (tries++ < 40) {
+    try { await fetch(SERVER + '/health', { mode: 'no-cors', cache: 'no-store' }); location.replace(SERVER); return; }
+    catch { msg.textContent = navigator.onLine ? 'Server wake aagudhu... wait pannunga.' : 'Internet illa. Connection check pannunga.'; await new Promise((r) => setTimeout(r, 3000)); }
+  }
+  msg.textContent = 'Connect aagala.'; retry.hidden = false;
 }
-
-document.getElementById('retry')
-  .addEventListener('click',openGame);
-
-openGame();
+retry.addEventListener('click', go);
+go();
 </script>
 </body>
 </html>
