@@ -16,7 +16,7 @@ export default function Look() {
       <h2 id="look-h" className="text-xl">Look</h2>
       <div role="group" aria-label="Theme" className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2">
         {THEMES.map((t) => (
-          <button key={t.id} type="button" aria-pressed={theme === t.id} onClick={() => { setTheme(t.id); pick(t.id); }}
+          <button key={t.id} type="button" aria-pressed={theme === t.id} onClick={() => { setTheme(t.id); pick(t.id); setCss(''); say('Theme changed. Custom CSS reset.'); }}
             className={`flex min-w-0 flex-col gap-2 rounded-2xl border p-3 text-left transition ${theme === t.id ? 'border-accent bg-accent-soft' : 'border-line bg-s1 hover:border-line2'}`}>
             <span aria-hidden className="flex h-10 overflow-hidden rounded-xl border border-white/10">
               {t.swatch.map((c) => <span key={c} className="flex-1" style={{ background: c }} />)}
