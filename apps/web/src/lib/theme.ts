@@ -1,11 +1,20 @@
 export interface ThemeInfo { id: string; name: string; note: string; swatch: [string, string, string] }
 export const THEMES: ThemeInfo[] = [
-  { id: 'noir', name: 'Emerald Noir', note: 'Green, black and gold', swatch: ['#060908', '#2fd08f', '#e6c779'] },
-  { id: 'aurora', name: 'Aurora Night', note: 'Ocean and sunset', swatch: ['#080b1f', '#19d3c5', '#ff3d81'] },
-  { id: 'nebula', name: 'Nebula', note: 'Deep space violet', swatch: ['#07061a', '#7a5cff', '#ff9bdc'] },
-  { id: 'velvet', name: 'Crimson Velvet', note: 'Red and rose gold', swatch: ['#0d0507', '#ff5a6e', '#f0c8a0'] },
-  { id: 'ice', name: 'Midnight Ice', note: 'Blue and silver', swatch: ['#060c14', '#5ccbff', '#cfe6f7'] },
+  { id: 'noir', name: 'Emerald Noir', note: 'Soft green and sand', swatch: ['#0c100f', '#5fbf98', '#c9b383'] },
+  { id: 'graphite', name: 'Graphite', note: 'Plain grey and white', swatch: ['#0f1012', '#2a2d32', '#d9dce2'] },
+  { id: 'midnight', name: 'Midnight', note: 'Navy and soft blue', swatch: ['#0b1018', '#222e44', '#7ea6d9'] },
+  { id: 'mocha', name: 'Mocha', note: 'Warm brown and clay', swatch: ['#14100e', '#332823', '#d49a7a'] },
+  { id: 'paper', name: 'Paper', note: 'Light and simple', swatch: ['#f4f4f1', '#ffffff', '#1f6f54'] },
 ];
+/** Extra choices on top of a theme. The first option in each list is the default. */
+export const OPTIONS = {
+  corners: { label: 'Corners', choices: [['soft', 'Soft'], ['sharp', 'Sharp'], ['round', 'Round']] },
+  surface: { label: 'Panels', choices: [['solid', 'Solid'], ['glass', 'Glass']] },
+  font: { label: 'Headings', choices: [['serif', 'Serif'], ['sans', 'Clean']] },
+  motion: { label: 'Motion', choices: [['full', '3D'], ['calm', 'Calm']] },
+} as const;
+export type Option = keyof typeof OPTIONS;
+export const ACCENTS = ['#5fbf98', '#7ea6d9', '#a99bd6', '#d49a7a', '#d58ca0', '#c9b383'];
 const THEME_KEY = 'tl-theme', CSS_KEY = 'tl-css';
 export const MAX_CSS = 6000;
 
@@ -28,8 +37,33 @@ export function setCustomCss(css: string) {
   if (!el) { el = document.createElement('style'); el.id = 'tl-custom'; document.head.appendChild(el); }
   el.textContent = clean; write(CSS_KEY, clean); return clean;
 }
+export const currentOption = (o: Option): string => { const v = read(`tl-${o}`); return OPTIONS[o].choices.some(([id]) => id === v) ? v! : OPTIONS[o].choices[0][0]; };
+export function setOption(o: Option, v: string) { document.documentElement.dataset[o] = v; write(`tl-${o}`, v); }
+
+export const currentAccent = () => { const a = read('tl-accent'); return a && /^#[0-9a-f]{6}$/i.test(a) ? a : ''; };
+/** Dark text on light accents, white text on dark ones, whichever contrasts more. */
+export function inkFor(hex: string) {
+  const [r = 0, g = 0, b = 0] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.18 ? '#0b0d0c' : '#ffffff';
+}
+/** One colour drives buttons and highlights. It sits before the custom CSS, so custom CSS still wins. */
+export function setAccent(hex: string) {
+  let el = document.getElementById('tl-accent');
+  if (!/^#[0-9a-f]{6}$/i.test(hex)) { el?.remove(); write('tl-accent', null); return; }
+  if (!el) { el = document.createElement('style'); el.id = 'tl-accent'; document.head.insertBefore(el, document.getElementById('tl-custom')); }
+  const ink = inkFor(hex);
+  el.textContent = `:root:root { --color-accent: ${hex}; --btn-a: ${hex}; --btn-b: ${hex}; --btn-c: ${hex}; --truth-a: ${hex}; --truth-b: ${hex};
+    --color-accent-text: color-mix(in srgb, ${hex} 70%, var(--color-txt)); --color-accent-hover: ${hex}; --color-accent-soft: color-mix(in srgb, ${hex} 20%, var(--color-bg));
+    --color-on-accent: ${ink}; --btn-ink: ${ink}; --slab-ink: ${ink}; --color-ink: ${ink}; }`;
+  write('tl-accent', hex);
+}
 /** Called once before the first render. */
-export function applyStoredLook() { document.documentElement.dataset.theme = currentTheme(); const c = currentCss(); if (c) setCustomCss(c); }
+export function applyStoredLook() {
+  document.documentElement.dataset.theme = currentTheme();
+  (Object.keys(OPTIONS) as Option[]).forEach((o) => { document.documentElement.dataset[o] = currentOption(o); });
+  setAccent(currentAccent());
+  const c = currentCss(); if (c) setCustomCss(c);
+}
 
 /** A prompt people can paste into Claude to get CSS for the look they describe. */
 export const CLAUDE_PROMPT = `I use a game website called TRUTHLOOP. It lets me add my own CSS. Write CSS for this look: [describe it here, for example "pastel pink and cream, soft and cute"].

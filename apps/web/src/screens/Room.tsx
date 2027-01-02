@@ -165,7 +165,7 @@ function Lobby({ room, meId, voice, act, select }: { room: RoomView; meId: strin
   return (
     <div data-testid="lobby" className="mx-auto flex w-full max-w-5xl flex-col gap-4 lg:my-auto">
       <div className="flex flex-col gap-4 md:flex-row md:items-start lg:gap-6">
-        <section aria-label="Invite" className="slab card flex flex-col items-center gap-3 !bg-pink md:w-72 lg:!p-4">
+        <section aria-label="Invite" className="card flex flex-col items-center gap-3 md:w-72 lg:!p-4">
           <span className="text-[13px] text-txt3">Room code</span>
           <strong data-testid="code" className="font-display whitespace-nowrap text-3xl">{[...room.code].map((c, i) => <span key={i} className={`tile mx-[3px] w-10 rounded-xl border-[3px] border-ink py-1 text-center shadow-[0_4px_0_var(--color-ink)] ${['bg-sun', 'bg-accent', 'bg-cream'][i % 3]}`} style={{ animationDelay: `${i * 70}ms` }}>{c}</span>)}</strong>
           {qr && <img src={qr} alt="QR code for the invite link" width={148} height={148} className="rounded-xl lg:size-[clamp(6rem,17vh,12rem)]" />}

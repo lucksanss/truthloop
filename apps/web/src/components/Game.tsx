@@ -41,7 +41,7 @@ const Key = ({ k }: { k: string }) => <kbd aria-hidden className="key-hint">{k}<
 
 const CONFETTI = Array.from({ length: 28 }, (_, i) => {
   const angle = (i / 28) * Math.PI * 2, far = 70 + ((i * 37) % 70);
-  return { '--x': `${Math.round(Math.cos(angle) * far)}px`, '--y': `${Math.round(Math.sin(angle) * far)}px`, '--r': `${(i * 97) % 540}deg`, '--c': ['#7fcdb0', '#ee7a6d', '#e8b94c', '#e38b45'][i % 4] } as React.CSSProperties;
+  return { '--x': `${Math.round(Math.cos(angle) * far)}px`, '--y': `${Math.round(Math.sin(angle) * far)}px`, '--r': `${(i * 97) % 540}deg`, '--c': ['var(--color-accent)', 'var(--gold)', 'var(--color-txt2)'][i % 4] } as React.CSSProperties;
 });
 
 /** Where each player is scattered on the stage: a jittered ring, so no two share a direction. Same seed, same layout on every screen. */
@@ -96,7 +96,7 @@ function ScatterStage({ crowd, chosen, deadline, offset, seed }: { crowd: Member
   );
 }
 
-const PARTY = ['#e6c779', '#59e8ad', '#f5f1e6', '#1fbf85', '#f3dc97'];
+const PARTY = ['var(--gold)', 'var(--color-accent)', 'var(--color-txt2)'];
 function Confetti() {
   return (
     <span aria-hidden className="confetti">
