@@ -153,10 +153,10 @@ export function createRooms(db: Db, timings: Timings, emptyTtl: number) {
     mine: (userId: string) => [...rooms.values()].filter((r) => r.state.members.some((m) => m.userId === userId))
       .map((r) => ({ id: r.state.id, name: r.state.name, code: r.state.code, players: r.state.members.length })),
 
-    connect(roomId: string, userId: string, connected: boolean) {
+    connect(roomId: string, userId: string, connected: boolean, platform?: 'mobile' | 'desktop' | 'web') {
       const r = rooms.get(roomId);
       if (!r) return Promise.resolve();
-      return serial(r, async () => { await commit(r, setConnected(r.state, userId, connected, ctx())); schedule(r); });
+      return serial(r, async () => { await commit(r, setConnected(r.state, userId, connected, ctx(), platform)); schedule(r); });
     },
 
     action(roomId: string, userId: string, version: number, actionId: string, action: Action) {
