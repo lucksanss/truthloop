@@ -6,7 +6,6 @@ import Admin from './screens/Admin';
 import { CreateRoom, Home, JoinRoom } from './screens/Home';
 import Login, { ChangePassword } from './screens/Login';
 import RoomScreen from './screens/Room';
-import Download from './screens/Download';
 import Messages from './screens/Messages';
 import Settings from './screens/Settings';
 
@@ -55,13 +54,13 @@ function useTilt3d() {
     let current: HTMLElement | null = null;
     const clear = () => { if (current) { current.style.setProperty('--rx', '0deg'); current.style.setProperty('--ry', '0deg'); current.classList.remove('tilting'); current = null; } };
     const move = (e: PointerEvent) => {
-      const el = (e.target as HTMLElement | null)?.closest<HTMLElement>('.card, .seat, .pick-card');
+      const el = (e.target as HTMLElement | null)?.closest<HTMLElement>('.card, .seat, .pick-card, .tl-action-card, .tl-utility-row, .tl-room-item, .tl-brand-mark');
       if (el !== current) clear();
       if (!el || el.matches(':disabled')) return;
       current = el; el.classList.add('tilt3d', 'tilting');
       const r = el.getBoundingClientRect();
       const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
-      el.style.setProperty('--ry', `${(x * 14).toFixed(1)}deg`); el.style.setProperty('--rx', `${(-y * 14).toFixed(1)}deg`);
+      el.style.setProperty('--ry', `${(x * 9).toFixed(1)}deg`); el.style.setProperty('--rx', `${(-y * 9).toFixed(1)}deg`); el.style.setProperty('--mx', `${(x * 100 + 50).toFixed(1)}%`); el.style.setProperty('--my', `${(y * 100 + 50).toFixed(1)}%`);
     };
     window.addEventListener('pointermove', move, { passive: true });
     window.addEventListener('pointerdown', move, { passive: true });
@@ -78,7 +77,7 @@ export default function App() {
       <p className="credits" aria-label="Credits">Made by Lucksan · Co-authored by Claude · Planned by ChatGPT · Designed by Vaish__</p>
       <Routes>
         <Route path="/login" element={<Login />} />
-        <Route path="/download" element={<Download />} />
+        <Route path="/download" element={<Navigate to="/game" replace />} />
         <Route path="/game" element={<Guard><Home /></Guard>} />
         <Route path="/game/create" element={<Guard><CreateRoom /></Guard>} />
         <Route path="/join/:code?" element={<Guard><JoinRoom /></Guard>} />
