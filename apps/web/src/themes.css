@@ -78,3 +78,11 @@ html[data-theme='paper'] .field { color:var(--color-txt); }
 html[data-theme='paper'] .bar { color:var(--color-txt); }
 html[data-theme='paper'] .btn-secondary { color:var(--color-txt); }
 html[data-theme='paper'] .slab { color:var(--slab-ink); }
+
+/* Paper uses a quiet canvas rather than the ambient night-sky effects. */
+html[data-theme='paper'] body::before,
+html[data-theme='paper'] body::after { display:none; }
+html[data-theme='paper'] ::placeholder { color:#85877f; }
+html[data-theme='paper'] .btn-ghost { color:var(--color-txt2); }
+html[data-theme='paper'] .btn-secondary[aria-pressed='true'] { color:var(--color-on-accent); }
+html[data-theme='paper'] .credits { opacity:.8; }
