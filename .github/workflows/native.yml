@@ -21,10 +21,11 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: swatinem/rust-cache@v2
         with: { workspaces: native/src-tauri }
+      - run: npm install
       - name: Make icons
-        run: npx --yes @tauri-apps/cli@2 icon app-icon.png
+        run: npm run tauri -- icon app-icon.png
       - name: Build Windows installer
-        run: npx --yes @tauri-apps/cli@2 build
+        run: npm run tauri -- build
       - uses: actions/upload-artifact@v4
         with:
           name: TRUTHLOOP-windows
@@ -43,12 +44,13 @@ jobs:
         with: { targets: 'aarch64-linux-android' }
       - uses: swatinem/rust-cache@v2
         with: { workspaces: native/src-tauri }
+      - run: npm install
       - name: Make icons
-        run: npx --yes @tauri-apps/cli@2 icon app-icon.png
+        run: npm run tauri -- icon app-icon.png
       - name: Create the Android project
         run: |
           export NDK_HOME="$ANDROID_NDK_LATEST_HOME"
-          npx --yes @tauri-apps/cli@2 android init --ci
+          npm run tauri -- android init --ci
       - name: Allow the microphone for voice chat
         run: |
           manifest=src-tauri/gen/android/app/src/main/AndroidManifest.xml
@@ -57,7 +59,7 @@ jobs:
       - name: Build the APK (arm64, debug-signed so it installs directly)
         run: |
           export NDK_HOME="$ANDROID_NDK_LATEST_HOME"
-          npx --yes @tauri-apps/cli@2 android build --apk --debug --target aarch64
+          npm run tauri -- android build --apk --debug --target aarch64
       - uses: actions/upload-artifact@v4
         with:
           name: TRUTHLOOP-android
