@@ -1,7 +1,7 @@
 import { TRUTH_LIMIT, type Action, type Choice, type Phase, type RoomSettings, type RoomView, type Turn } from '@truthloop/shared';
 import { selectPair, type Stats } from './selection';
 
-export interface Member { userId: string; name: string; color: string; joinedAt: number; ready: boolean; connected: boolean; disconnectedAt: number | null; sittingOut: boolean; waiting: boolean }
+export interface Member { userId: string; name: string; color: string; platform: 'mobile' | 'desktop' | 'web'; joinedAt: number; ready: boolean; connected: boolean; disconnectedAt: number | null; sittingOut: boolean; waiting: boolean }
 export interface GameState extends RoomSettings {
   id: string; code: string; locked: boolean; hostId: string; version: number; phaseVersion: number;
   phase: Phase; pausedFrom: Phase | null; pauseReason: 'host' | 'players' | null; remainingMs: number | null;
@@ -134,7 +134,7 @@ export function join(state: GameState, user: { userId: string; name: string; col
     s.pending.push(user);
   } else {
     s.pending = s.pending.filter((p) => p.userId !== user.userId);
-    s.members.push({ ...user, joinedAt: ctx.now, ready: false, connected: false, disconnectedAt: ctx.now, sittingOut: false, waiting: s.phase !== 'LOBBY' });
+    s.members.push({ ...user, platform: 'web', joinedAt: ctx.now, ready: false, connected: false, disconnectedAt: ctx.now, sittingOut: false, waiting: s.phase !== 'LOBBY' });
     statsOf(s, user.userId);
     if (orphaned) s.hostId = user.userId;
   }
@@ -142,10 +142,13 @@ export function join(state: GameState, user: { userId: string; name: string; col
   return s;
 }
 
-export function setConnected(state: GameState, userId: string, connected: boolean, ctx: Ctx): GameState {
+export function setConnected(state: GameState, userId: string, connected: boolean, ctx: Ctx, platform?: 'mobile' | 'desktop' | 'web'): GameState {
   const s = structuredClone(state);
   const m = member(s, userId);
-  if (!m || m.connected === connected) return state;
+  if (!m) return state;
+  const platformChanged = !!platform && m.platform !== platform;
+  if (m.connected === connected && !platformChanged) return state;
+  if (platform) m.platform = platform;
   m.connected = connected;
   m.disconnectedAt = connected ? null : ctx.now;
   if (connected) {
@@ -316,7 +319,7 @@ export function tick(state: GameState, ctx: Ctx): { state: GameState; records: T
 /** Restore after a server restart: nobody is connected yet and timers restart from the time left. */
 export function restore(saved: GameState, savedAt: number, ctx: Ctx): GameState {
   const s = structuredClone(saved);
-  for (const m of s.members) { m.connected = false; m.disconnectedAt = ctx.now; }
+  for (const m of s.members) { m.connected = false; m.disconnectedAt = ctx.now; m.platform ??= 'web'; }
   if (s.deadline !== null) {
     const left = Math.max(0, s.deadline - savedAt);
     // Give everyone time to reconnect before any timer can fire.
@@ -335,7 +338,7 @@ export function view(s: GameState, now: number): RoomView {
     id: s.id, code: s.code, name: s.name, maxPlayers: s.maxPlayers, comfort: s.comfort, roundLimit: s.roundLimit, privacy: s.privacy, locked: s.locked, hostId: s.hostId,
     version: s.version, phaseVersion: s.phaseVersion, phase: s.phase, pausedFrom: s.pausedFrom, pauseReason: s.pauseReason,
     deadline: s.deadline, serverNow: now, animSeed: s.animSeed, completedRounds: s.completedRounds,
-    members: s.members.map((m) => ({ userId: m.userId, name: m.name, color: m.color, ready: m.ready, connected: m.connected, sittingOut: m.sittingOut, waiting: m.waiting, isHost: m.userId === s.hostId })),
+    members: s.members.map((m) => ({ userId: m.userId, name: m.name, color: m.color, platform: m.platform ?? 'web', ready: m.ready, connected: m.connected, sittingOut: m.sittingOut, waiting: m.waiting, isHost: m.userId === s.hostId })),
     pending: s.pending.map((p) => ({ userId: p.userId, name: p.name })),
     turn: s.turn ? { ...s.turn, answererId: hideAnswerer ? null : s.turn.answererId } : null,
     lastOutcome: s.lastOutcome,
