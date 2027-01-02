@@ -1,4 +1,4 @@
-export interface Stats { turns: number; asked: number; answered: number; truthStreak: number }
+export interface Stats { turns: number; asked: number; answered: number; truthStreak: number; truths?: number; dares?: number }
 
 /**
  * Picks [questioner, answerer]. Order of preference:

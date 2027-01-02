@@ -72,6 +72,8 @@ function endTurn(s: GameState, outcome: 'completed' | 'cancelled', ctx: Ctx, rec
     const q = statsOf(s, t.questionerId), a = statsOf(s, t.answererId);
     q.turns++; q.asked++; a.turns++; a.answered++;
     a.truthStreak = t.choice === 'truth' ? a.truthStreak + 1 : 0;
+    if (t.choice === 'truth') a.truths = (a.truths ?? 0) + 1;
+    else if (t.choice === 'dare') a.dares = (a.dares ?? 0) + 1;
     s.completedRounds++;
   }
   records.push({ turn: { ...t }, outcome });
@@ -340,6 +342,7 @@ export function view(s: GameState, now: number): RoomView {
     deadline: s.deadline, serverNow: now, animSeed: s.animSeed, completedRounds: s.completedRounds,
     members: s.members.map((m) => ({ userId: m.userId, name: m.name, color: m.color, platform: m.platform ?? 'web', ready: m.ready, connected: m.connected, sittingOut: m.sittingOut, waiting: m.waiting, isHost: m.userId === s.hostId })),
     pending: s.pending.map((p) => ({ userId: p.userId, name: p.name })),
+    recap: s.phase === 'FINISHED' ? s.members.map((m) => ({ userId: m.userId, name: m.name, truths: s.stats[m.userId]?.truths ?? 0, dares: s.stats[m.userId]?.dares ?? 0, asked: s.stats[m.userId]?.asked ?? 0 })) : undefined,
     turn: s.turn ? { ...s.turn, answererId: hideAnswerer ? null : s.turn.answererId } : null,
     lastOutcome: s.lastOutcome,
     truthBlocked: !!a && !hideAnswerer && (s.stats[a]?.truthStreak ?? 0) >= TRUTH_LIMIT,

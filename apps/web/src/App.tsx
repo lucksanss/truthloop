@@ -1,4 +1,5 @@
 import { Backdrop } from './components/Art';
+import { InviteToast } from './components/Invites';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useRegisterSW } from 'virtual:pwa-register/react';
@@ -77,6 +78,7 @@ export default function App() {
     <>
       <Banners />
       <Backdrop />
+      <InviteToast />
       <p className="credits" aria-label="Credits">Made by Lucksan · Co-authored by Claude · Planned by ChatGPT · Designed by Vaish__</p>
       <Routes>
         <Route path="/login" element={<Login />} />

@@ -240,6 +240,36 @@ test('a third consecutive truth is refused', async ({ browser }) => {
   for (const p of players) await p.context.close();
 });
 
+test('one-tap invite, game recap and profile stats', async ({ browser }) => {
+  const players: Player[] = [];
+  for (const name of ['Ann', 'Bob']) {
+    const context = await browser.newContext({ viewport: { width: 390, height: 800 } });
+    const page = await context.newPage();
+    await page.goto('/login');
+    await signIn(page, name.toLowerCase(), password(name));
+    await expect(page.getByRole('heading', { name: /Game-ku ready/ })).toBeVisible();
+    players.push({ name, context, page, password: password(name) });
+  }
+  const [ann, bob] = players as [Player, Player];
+  await ann.page.goto('/game/create');
+  await ann.page.getByRole('button', { name: 'Create Room' }).click();
+  await ann.page.getByRole('button', { name: 'Invite Bob' }).click({ timeout: 20_000 });
+  await bob.page.getByRole('alert', { name: 'Invitation' }).getByRole('button', { name: 'Join' }).click();
+  await expect(bob.page.getByTestId('lobby')).toBeVisible();
+  await noOverflow(ann.page, 'lobby invite');
+  for (const p of players) await p.page.getByRole('button', { name: 'I’m ready' }).click();
+  await ann.page.getByRole('button', { name: 'Start Game' }).click();
+  await playTurn(players, 1, 'Truth');
+  await ann.page.getByRole('button', { name: 'End Game' }).filter({ visible: true }).click();
+  for (const p of players) await expect(p.page.getByRole('region', { name: 'Game recap' })).toContainText('Truth teller');
+  await noOverflow(bob.page, 'recap');
+  await bob.page.goto('/settings');
+  await expect(bob.page.getByRole('region', { name: 'Your stats' })).toContainText('Games played');
+  await noOverflow(bob.page, 'stats');
+  await bob.page.getByRole('region', { name: 'Your stats' }).screenshot({ path: 'test-results/screens/mystats.png' });
+  for (const p of players) await p.context.close();
+});
+
 test('installs a service worker that caches only static files', async ({ browser }) => {
   const context = await browser.newContext({ serviceWorkers: 'allow' });
   const page = await context.newPage();

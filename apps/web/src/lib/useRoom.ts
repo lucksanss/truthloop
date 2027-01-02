@@ -123,10 +123,16 @@ export function useRoom(roomId: string) {
     merge([res?.ok ? res.message : { ...mine, status: 'failed' } as ChatMessage]);
   }, [me, roomId, merge]);
 
+  const invite = useCallback(async (to: string) => {
+    const res = await socket.current?.timeout(8000).emitWithAck('invite:send', { roomId, to }).catch(() => null) as Ack | null | undefined;
+    if (!res?.ok) setError(res?.message ?? 'The server did not answer.');
+    return !!res?.ok;
+  }, [roomId]);
+
   const leave = useCallback(async () => {
     await act({ type: 'leave' });
     try { localStorage.removeItem(`tl-room-${roomId}`); } catch { /* storage blocked */ }
   }, [act, roomId]);
 
-  return { link, room, messages, error, setError, act, send, leave, offset, reconnect: () => { setLink('connecting'); setAttempt((a) => a + 1); } };
+  return { link, room, messages, error, setError, act, send, invite, leave, offset, reconnect: () => { setLink('connecting'); setAttempt((a) => a + 1); } };
 }

@@ -12,6 +12,8 @@ import { useRoom } from '../lib/useRoom';
 import { useVoice, type Voice } from '../lib/useVoice';
 import { Globe2, Monitor, Smartphone } from 'lucide-react';
 import { RoomForm } from './Home';
+import { InviteFriends } from '../components/Invites';
+import Recap from '../components/Recap';
 
 export default function RoomScreen() {
   const { id } = useParams();
@@ -21,7 +23,7 @@ export default function RoomScreen() {
 function RoomInner({ roomId }: { roomId: string }) {
   const { me } = useAuth();
   const go = useNavigate();
-  const { link, room, messages: all, error, setError, act, send, leave, offset, reconnect } = useRoom(roomId);
+  const { link, room, messages: all, error, setError, act, send, invite, leave, offset, reconnect } = useRoom(roomId);
   const voice = useVoice(roomId);
   const [chat, setChat] = useState(() => window.innerWidth >= 1280);
   const [selected, setSelected] = useState<string | null>(null);
@@ -90,9 +92,10 @@ function RoomInner({ roomId }: { roomId: string }) {
         </aside>}
 
         <main className="flex min-w-0 flex-1 flex-col overflow-y-auto p-3 sm:p-6">
-          {inLobby ? <Lobby room={room} meId={me!.id} voice={voice} act={act} select={setSelected} />
+          {inLobby ? <Lobby room={room} meId={me!.id} voice={voice} act={act} select={setSelected} invite={invite} />
             : finished ? (
               <div data-testid="finished" className="m-auto flex max-w-md flex-col items-center gap-4 text-center"><Logo className="pop h-20 w-32" /><h1 className="headline text-4xl">Game mudinjiduchu. Thanks for playing!</h1><p className="text-txt2">{room.completedRounds} rounds completed.</p>
+                {room.recap && <Recap rows={room.recap} />}
                 {host ? <button className="btn-primary" onClick={() => void act({ type: 'backToLobby' })}>Back to lobby</button> : <p className="text-txt3">Host-ku wait pannunga.</p>}</div>
             ) : <Game room={room} meId={me!.id} offset={offset} speaking={voice.speaking} act={act} />}
           {host && !inLobby && !finished && <button className="btn-ghost mx-auto lg:hidden" onClick={() => void act({ type: 'end' })}>End Game</button>}
@@ -158,7 +161,7 @@ function PlayerDialog({ room, userId, meId, voice, act, blocked, setBlocked, clo
   );
 }
 
-function Lobby({ room, meId, voice, act, select }: { room: RoomView; meId: string; voice: Voice; act: ReturnType<typeof useRoom>['act']; select(id: string): void }) {
+function Lobby({ room, meId, voice, act, select, invite: sendInvite }: { room: RoomView; meId: string; voice: Voice; act: ReturnType<typeof useRoom>['act']; select(id: string): void; invite(to: string): Promise<boolean> }) {
   const [qr, setQr] = useState('');
   const [copied, setCopied] = useState('');
   const [settings, setSettings] = useState(false);
@@ -191,6 +194,7 @@ function Lobby({ room, meId, voice, act, select }: { room: RoomView; meId: strin
           ))}
           {room.members.length < room.maxPlayers && <li className="rounded-2xl border-[3px] border-dashed border-line2 p-3 text-center text-txt3">{room.maxPlayers - room.members.length} open seats</li>}
         </ul>
+      <InviteFriends here={room.members.map((m) => m.userId)} invite={sendInvite} />
       {host && <section aria-label="Host controls" className="card flex flex-wrap items-center gap-2 !p-4">
         <span className="basis-full text-txt2 sm:basis-0 sm:grow">Host controls · {room.roundLimit ? `${room.roundLimit} rounds` : 'Endless'}</span>
         <button className="btn-secondary" onClick={() => setSettings(true)}>Room settings</button>

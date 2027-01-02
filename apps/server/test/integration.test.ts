@@ -368,6 +368,26 @@ describe('direct messages', () => {
   });
 });
 
+describe('invites, recap and stats', () => {
+  it('delivers an invite only to an active person outside the room', async () => {
+    const host = await makeUser('inviter'), guest = await makeUser('invitee');
+    const room = (await host.req('POST', '/api/rooms', { name: 'Invite me', maxPlayers: 4, comfort: 'chill', roundLimit: 5, privacy: 'code' })).body;
+    const s = await host.socket();
+    await call(s, 'room:enter', { roomId: room.id });
+    expect((await call(s, 'invite:send', { roomId: room.id, to: guest.id })).error).toBe('offline');
+    const g = await guest.socket();
+    const got: unknown[] = [];
+    g.on('invite', (i) => got.push(i));
+    expect((await call(g, 'invite:send', { roomId: room.id, to: host.id })).error).toBe('not_member');
+    expect((await call(s, 'invite:send', { roomId: room.id, to: guest.id })).ok).toBe(true);
+    await until(() => got.length);
+    expect(got[0]).toMatchObject({ roomId: room.id, code: room.code, roomName: 'Invite me', fromName: 'inviter' });
+    expect((await call(s, 'invite:send', { roomId: room.id, to: guest.id })).error).toBe('rate_limited');
+    expect((await guest.req('GET', '/api/stats')).body.stats).toEqual({ rooms: 0, truths: 0, dares: 0, asked: 0 });
+    s.close(); g.close();
+  });
+});
+
 describe('funny titles', () => {
   it('lets players set and clear only their own title, and rejects markup', async () => {
     const [ann, bob] = [await makeUser('ttl_a'), await makeUser('ttl_b')];

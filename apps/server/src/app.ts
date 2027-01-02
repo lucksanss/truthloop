@@ -10,7 +10,7 @@ import { AccessToken, RoomServiceClient, TrackSource } from 'livekit-server-sdk'
 import { Server, type Socket } from 'socket.io';
 import { z } from 'zod';
 import {
-  actionEnvelope, changePasswordSchema, chatSchema, createUserSchema, deleteUserSchema, enterSchema, joinSchema, loginSchema, dmSendSchema, dmWithSchema, titleSchema,
+  actionEnvelope, changePasswordSchema, chatSchema, createUserSchema, deleteUserSchema, enterSchema, joinSchema, loginSchema, dmSendSchema, dmWithSchema, titleSchema, inviteSchema,
   profileSchema, reportSchema, roomSettingsSchema, updateUserSchema, type Ack, type Me,
 } from '@truthloop/shared';
 import { createAccounts, HttpError } from './accounts';
@@ -116,6 +116,16 @@ export async function createApp(env: Env) {
   app.put('/api/profile/title', player, async (req: Request, res: Response) => {
     await titles.set(req.user!.id, titleSchema.parse(req.body).title);
     res.json({ ok: true });
+  });
+  // A player's own history, counted from the turns the server recorded.
+  app.get('/api/stats', player, async (req: Request, res: Response) => {
+    const { rows } = await db.query(`select
+      count(distinct room_id)::int as rooms,
+      count(*) filter (where answerer_id = $1 and choice = 'truth')::int as truths,
+      count(*) filter (where answerer_id = $1 and choice = 'dare')::int as dares,
+      count(*) filter (where questioner_id = $1)::int as asked
+      from game_turns where outcome = 'completed' and (answerer_id = $1 or questioner_id = $1)`, [req.user!.id]);
+    res.json({ stats: rows[0] });
   });
   // Profile picture: a small JPEG the browser has already cropped and shrunk.
   app.put('/api/profile/photo', player, async (req: Request, res: Response) => {
@@ -294,6 +304,7 @@ export async function createApp(env: Env) {
     }, () => next(new Error('unauthenticated')));
   });
 
+  const invited = new Map<string, number>();
   io.on('connection', (socket: Socket) => {
     let budget = 30, stamp = Date.now();
     const chatTimes: number[] = [];
@@ -383,6 +394,17 @@ export async function createApp(env: Env) {
       if (at) io.to(`user:${other}`).to(`user:${user.id}`).emit('dm:seen', { by: user.id, from: other, at });
     });
     on('dm:typing', dmWithSchema, async ({ with: other }, user) => { io.to(`user:${other}`).emit('dm:typing', { from: user.id }); });
+    on('invite:send', inviteSchema, async ({ roomId, to }, user) => {
+      if (socket.data.roomId !== roomId) throw new GameError('not_member', 'Rejoin the room first.');
+      const invite = rooms.inviteTo(roomId, user.id, to);
+      if (!online.has(to)) throw new GameError('offline', 'They are not active right now.');
+      const key = `${user.id}:${to}`, now = Date.now();
+      if (now - (invited.get(key) ?? 0) < 10_000) throw new GameError('rate_limited', 'Already invited. Wait a few seconds.');
+      invited.set(key, now);
+      // A blocked sender gets the same answer, but nothing is delivered.
+      const { rowCount } = await db.query('select 1 from blocks where blocker_id=$1 and blocked_id=$2', [to, user.id]);
+      if (!rowCount) io.to(`user:${to}`).emit('invite', { ...invite, fromName: user.displayName });
+    });
     on('room:exit', z.object({}), async () => { await leaveChannel(); });
     socket.on('disconnect', () => { void leaveChannel().catch(() => console.error('disconnect handling failed')); });
   });

@@ -149,6 +149,17 @@ export function createRooms(db: Db, timings: Timings, emptyTtl: number) {
       return view(r.state, Date.now());
     },
 
+    /** Checks that `from` may invite `to`, and returns what the invitation needs. */
+    inviteTo(roomId: string, from: string, to: string) {
+      const s = get(roomId).state;
+      if (!s.members.some((x) => x.userId === from)) throw new GameError('not_member', 'You are not in this room.');
+      if (s.members.some((x) => x.userId === to)) throw new GameError('already_here', 'They are already in the room.');
+      if (s.locked) throw new GameError('locked', 'Unlock the room to invite people.');
+      if (s.members.length >= s.maxPlayers) throw new GameError('full', 'That room is full.');
+      if (s.banned.includes(to)) throw new GameError('unavailable', 'You can’t invite that person.');
+      return { roomId: s.id, code: s.code, roomName: s.name };
+    },
+
     /** Rooms this user still belongs to, for the home screen. */
     mine: (userId: string) => [...rooms.values()].filter((r) => r.state.members.some((m) => m.userId === userId))
       .map((r) => ({ id: r.state.id, name: r.state.name, code: r.state.code, players: r.state.members.length })),

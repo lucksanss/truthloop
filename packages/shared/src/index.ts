@@ -21,6 +21,8 @@ export interface RoomView {
   deadline: number | null; serverNow: number; animSeed: number; completedRounds: number;
   members: MemberView[]; pending: { userId: string; name: string }[];
   turn: Turn | null; lastOutcome: 'completed' | 'cancelled' | null; truthBlocked: boolean;
+  /** Sent only when a game has finished. */
+  recap?: RecapRow[];
 }
 export interface ChatMessage { id: string; clientId: string; senderId: string; senderName: string; color: string; text: string; createdAt: string }
 
@@ -73,3 +75,8 @@ const dmText = z.string().trim().min(1).max(500);
 export const dmSendSchema = z.object({ to: z.uuid(), clientId: z.uuid(), text: dmText });
 export const dmWithSchema = z.object({ with: z.uuid() });
 export type Ack<T = object> = ({ ok: true } & T) | { ok: false; error: string; message: string };
+
+export interface RecapRow { userId: string; name: string; truths: number; dares: number; asked: number }
+export interface ProfileStats { rooms: number; truths: number; dares: number; asked: number }
+export const inviteSchema = z.object({ roomId: z.uuid(), to: z.uuid() });
+export interface Invite { roomId: string; code: string; roomName: string; fromName: string }

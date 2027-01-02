@@ -4,6 +4,7 @@ import { isNativeApp } from '../lib/native';
 import { AVATAR_COLORS, type Me } from '@truthloop/shared';
 import { Alert, Avatar, Back, photoChanged } from '../components/ui';
 import Look from '../components/Look';
+import MyStats from '../components/MyStats';
 import { api } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { prefs, savePrefs } from '../lib/useVoice';
@@ -74,6 +75,7 @@ export default function Settings() {
         <label className={check}><input type="checkbox" className="size-5 accent-accent" checked={audio.noiseSuppression} onChange={(e) => change({ noiseSuppression: e.target.checked })} />Noise suppression</label>
         <p className="text-[13px] text-txt3">Microphone, speaker and volume are chosen in the room after joining voice.</p>
       </section>
+      <MyStats />
       <Look />
       {!isNativeApp && <section className="card flex flex-wrap items-center gap-3"><div className="min-w-0 flex-1"><h2 className="text-xl">Apps</h2><p className="text-txt2">Windows, Android and iPhone downloads.</p></div><Link to="/download" className="btn-secondary">Get the app</Link></section>}
       <section className="card">
