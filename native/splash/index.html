@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>TRUTHLOOP</title>
+<style>
+  html,body{margin:0;height:100%;background:#060908;color:#f5f1e6;font-family:system-ui,sans-serif}
+  body{display:grid;place-items:center;text-align:center;background:radial-gradient(60% 40% at 50% 30%,#12382b,#060908)}
+  h1{font-size:2.2rem;margin:.6rem 0 0;letter-spacing:-.01em;font-family:Georgia,serif}
+  h1 b{color:#e6c779} p{color:#cfc9b6;margin:.6rem 1.5rem}
+  .ring{width:64px;height:64px;border-radius:50%;border:5px solid #2b3d35;border-top-color:#e6c779;margin:0 auto;animation:s 1s linear infinite}
+  @keyframes s{to{transform:rotate(360deg)}}
+  button{margin-top:1rem;padding:.7rem 1.4rem;border-radius:999px;border:1px solid #e6c77988;background:#0e8a63;color:#fff;font-size:1rem}
+</style></head>
+<body><main>
+  <div class="ring" aria-hidden="true"></div>
+  <h1>TRUTH<b>LOOP</b></h1>
+  <p id="msg" role="status">Server-ku connect aagudhu... First time konjam neram aagalaam.</p>
+  <button id="retry" hidden>Retry</button>
+</main>
+<script>
+  // The game lives on the server, so updates to the site reach this app without a new download.
+  const SERVER = 'https://truthloop-75at.onrender.com';
+  const msg = document.getElementById('msg'), retry = document.getElementById('retry');
+  async function go() {
+    retry.hidden = true; let tries = 0;
+    while (tries++ < 40) {
+      try { await fetch(SERVER + '/health', { mode: 'no-cors', cache: 'no-store' }); location.replace(SERVER); return; }
+      catch { msg.textContent = navigator.onLine ? 'Server wake aagudhu... wait pannunga.' : 'Internet illa. Connection check pannunga.'; await new Promise((r) => setTimeout(r, 3000)); }
+    }
+    msg.textContent = 'Connect aagala.'; retry.hidden = false;
+  }
+  retry.onclick = go; go();
+</script></body></html>

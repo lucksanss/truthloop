@@ -3,7 +3,7 @@
   "productName": "TRUTHLOOP",
   "version": "1.0.0",
   "identifier": "app.truthloop.game",
-  "build": { "frontendDist": "../dist" },
+  "build": { "frontendDist": "../splash" },
   "app": {
     "windows": [{ "title": "TRUTHLOOP", "width": 1100, "height": 760, "minWidth": 360, "minHeight": 560, "center": true }],
     "security": { "csp": null }
