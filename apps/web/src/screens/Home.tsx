@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { LogOut, Shield } from 'lucide-react';
+import { ArrowUpRight, LogOut, MessageCircle, Shield, Users } from 'lucide-react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import type { RoomSettings } from '@truthloop/shared';
 import { Alert, Avatar, Back, Logo } from '../components/ui';
@@ -18,41 +18,79 @@ export function Home() {
   }, []);
   useEffect(() => { api<{ rooms: typeof rooms }>('/rooms').then((r) => setRooms(r.rooms), () => {}); }, []);
   return (
-    <>
-      <header className="bar safe-t flex min-h-16 items-center gap-3 border-b-[3px] px-4">
-        <span className="font-display flex-1 text-xl text-sun">TRUTHLOOP</span>
-        {me!.role === 'admin' && <Link to="/admin" className="btn-ghost" aria-label="Admin"><Shield size={20} /></Link>}
-        <Link to="/settings" aria-label="Profile and settings" className="rounded-full"><Avatar id={me!.id} name={me!.displayName} color={me!.color} size={44} /></Link>
-        <button className="btn-secondary w-11 px-0" aria-label="Logout" onClick={() => void logout()}><LogOut size={20} /></button>
+    <div className="tl-home-page">
+      <header className="tl-topbar safe-t">
+        <div className="tl-topbar-inner">
+          <Link to="/game" className="tl-brand" aria-label="TRUTHLOOP home">
+            <span className="tl-brand-mark"><Logo className="h-7 w-10" /></span>
+            <span>TRUTHLOOP</span>
+          </Link>
+          <nav className="tl-topbar-actions" aria-label="Account">
+            {me!.role === 'admin' && <Link to="/admin" className="tl-icon-button" aria-label="Admin"><Shield size={19} /></Link>}
+            <Link to="/settings" aria-label="Profile and settings" className="tl-user-link">
+              <Avatar id={me!.id} name={me!.displayName} color={me!.color} size={38} />
+              <span>{me!.displayName}</span>
+            </Link>
+            <button className="tl-icon-button" aria-label="Logout" onClick={() => void logout()}><LogOut size={19} /></button>
+          </nav>
+        </div>
       </header>
-      <main className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-8 lg:grid lg:max-w-6xl lg:grid-cols-2 lg:content-center lg:items-center lg:gap-x-14 lg:px-8 lg:min-h-[calc(100dvh-4rem)]">
-        {denied && <div className="lg:col-span-2"><Alert tone="warn">That page is for admins.</Alert></div>}
-        <div>
-          <Logo className="pop mb-5 h-16 w-28 lg:h-28 lg:w-48" />
-          <h1 className="headline text-4xl leading-tight sm:text-5xl lg:text-6xl">Game-ku ready ah, {me!.displayName}?</h1>
-          <p className="mt-2 text-txt2">New room create pannalama? Illa room code enter panni join pannunga.</p>
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 lg:gap-6">
-          <section className="lift seat-in slab card flex -rotate-1 flex-col gap-3 !bg-accent"><h2 className="text-2xl">New room create pannalama?</h2><p className="flex-1 text-txt2">Choose the size, comfort level and length. You’ll be the host.</p><Link to="/game/create" className="btn-primary">Create Room</Link></section>
-          <section className="lift seat-in slab card flex rotate-1 flex-col gap-3 !bg-sun [animation-delay:90ms]"><h2 className="text-2xl">Room code enter panni join pannunga.</h2><p className="flex-1 text-txt2">Room code six characters irukkanum.</p><Link to="/join" className="btn-primary">Enter code</Link></section>
-        </div>
-        <section className="card flex flex-wrap items-center gap-3 lg:col-span-2">
-          <div className="min-w-0 flex-1"><h2 className="text-xl">Messages</h2><p className="text-txt2">Friends-kitta thaniya chat pannunga.</p></div>
-          <Link to="/messages" className="btn-secondary">Open{unread > 0 && <span aria-label={`${unread} unread`} className="ml-2 grid min-w-6 place-items-center rounded-full bg-accent px-1.5 text-[13px] font-bold text-ink">{unread}</span>}</Link>
-        </section>
-        {rooms.length > 0 && (
-          <section className="lg:col-span-2">
-            <h2 className="mb-2 text-base text-txt3">Unga open rooms</h2>
-            {rooms.map((r) => (
-              <div key={r.id} className="card mb-3 flex items-center gap-3 !p-3">
-                <div className="min-w-0 flex-1"><div className="truncate font-semibold">{r.name}</div><div className="text-[13px] text-txt3">{r.code} · {r.players} players</div></div>
-                <Link to={`/room/${r.id}`} onClick={() => rememberRoom(r.id, r.code)} className="btn-secondary">Rejoin</Link>
+
+      <main className="tl-home-shell">
+        {denied && <div className="tl-denied"><Alert tone="warn">That page is for admins.</Alert></div>}
+        <section className="tl-home-hero" aria-labelledby="home-title">
+          <div className="tl-home-copy">
+            <div className="tl-eyebrow"><span className="tl-eyebrow-line" /> YOUR PEOPLE. YOUR MOMENT.</div>
+            <Logo className="tl-home-logo" />
+            <h1 id="home-title" className="tl-home-title">Game-ku ready ah,<span>{me!.displayName}?</span></h1>
+            <p className="tl-home-description">Konjam sirippu. Konjam honesty. Neraya memories.</p>
+            <div className="tl-home-meta"><span className="tl-live-dot" /> PRIVATE ROOMS <span className="tl-meta-divider">/</span> GOOD COMPANY</div>
+          </div>
+
+          <div className="tl-action-stack">
+            <section className="tl-action-card tl-action-card-create">
+              <div className="tl-card-topline"><span>01 / HOST A ROOM</span><span className="tl-card-icon"><Users size={18} /></span></div>
+              <div className="tl-action-content">
+                <h2>Bring everyone<br />into one room.</h2>
+                <p>Set the vibe, invite your people, and let the night unfold.</p>
               </div>
-            ))}
+              <Link to="/game/create" className="tl-action-link tl-action-link-primary">Create a room <ArrowUpRight size={18} /></Link>
+            </section>
+
+            <section className="tl-action-card tl-action-card-join">
+              <div className="tl-card-topline"><span>02 / JOIN YOUR PEOPLE</span><span className="tl-card-icon"><ArrowUpRight size={18} /></span></div>
+              <div className="tl-action-content">
+                <h2>Got a room code?</h2>
+                <p>Six little characters. One shared experience.</p>
+              </div>
+              <Link to="/join" className="tl-action-link tl-action-link-secondary">Enter room code <ArrowUpRight size={18} /></Link>
+            </section>
+          </div>
+        </section>
+
+        <section className="tl-utility-row" aria-label="Messages">
+          <div className="tl-utility-icon"><MessageCircle size={21} /></div>
+          <div className="tl-utility-copy"><h2>Keep the conversation going.</h2><p>Catch up privately with your friends.</p></div>
+          {unread > 0 && <span className="tl-unread">{unread} new</span>}
+          <Link to="/messages" className="tl-utility-link">Messages <ArrowUpRight size={17} /></Link>
+        </section>
+
+        {rooms.length > 0 && (
+          <section className="tl-open-rooms">
+            <div className="tl-section-heading"><div><span className="tl-eyebrow">PICK UP WHERE YOU LEFT OFF</span><h2>Your open rooms</h2></div><span className="tl-room-count">{rooms.length} ACTIVE</span></div>
+            <div className="tl-room-list">
+              {rooms.map((r) => (
+                <div key={r.id} className="tl-room-item">
+                  <div className="tl-room-symbol"><Users size={18} /></div>
+                  <div className="tl-room-info"><strong className="truncate">{r.name}</strong><span>{r.code} <i /> {r.players} players</span></div>
+                  <Link to={`/room/${r.id}`} onClick={() => rememberRoom(r.id, r.code)} className="tl-room-rejoin">Rejoin <ArrowUpRight size={16} /></Link>
+                </div>
+              ))}
+            </div>
           </section>
         )}
       </main>
-    </>
+    </div>
   );
 }
 
@@ -92,9 +130,9 @@ export function RoomForm({ initial, submitLabel, onSubmit }: { initial: RoomSett
         <output className="font-display w-10 text-center text-3xl font-bold">{s.maxPlayers}</output>
         <button type="button" className="btn-secondary w-12 text-xl" aria-label="More players" onClick={() => patch({ maxPlayers: Math.min(10, s.maxPlayers + 1) })}>+</button>
       </div>
-      <Options label="Comfort level" value={s.comfort} onChange={(comfort) => patch({ comfort })} options={[['chill', 'Chill', 'Light and easy'], ['party', 'Party', 'Loud and playful'], ['deep', 'Deep', 'Honest, slower']]} />
-      <Options label="Length" value={s.roundLimit} onChange={(roundLimit) => patch({ roundLimit })} options={[[5, '5 rounds'], [10, '10 rounds'], [20, '20 rounds'], [null, 'Endless']]} />
-      <Options label="Privacy" value={s.privacy} onChange={(privacy) => patch({ privacy })} options={[['code', 'Invite code', 'Code, link or QR'], ['approval', 'Host approval', 'You let each person in']]} />
+      <Options label="Comfort level" value={s.comfort} onChange={(comfort) => patch({ comfort })} options={ [['chill', 'Chill', 'Light and easy'], ['party', 'Party', 'Loud and playful'], ['deep', 'Deep', 'Honest, slower']] } />
+      <Options label="Length" value={s.roundLimit} onChange={(roundLimit) => patch({ roundLimit })} options={ [[5, '5 rounds'], [10, '10 rounds'], [20, '20 rounds'], [null, 'Endless']] } />
+      <Options label="Privacy" value={s.privacy} onChange={(privacy) => patch({ privacy })} options={ [['code', 'Invite code', 'Code, link or QR'], ['approval', 'Host approval', 'You let each person in']] } />
       {error && <div className="@2xl:col-span-2"><Alert>{error}</Alert></div>}
       <button className="btn-primary @2xl:col-span-2" disabled={busy}>{busy ? 'Saving…' : submitLabel}</button>
     </form></div>
