@@ -1,0 +1,33 @@
+/* Five built-in themes. Each one only sets variables; the layout never changes. */
+html[data-theme='aurora'] {
+  --color-bg: #080b1f; --color-s1: #121637; --color-s2: #1b2050; --color-s3: #2a3170; --color-line: #36408f; --color-line2: #5d6fe0;
+  --color-txt: #f6f8ff; --color-txt2: #c8d0f5; --color-txt3: #8e9ad0; --color-ink: #050714; --color-cream: #ffffff;
+  --color-accent: #2ee6c8; --color-accent-hover: #5df0d8; --color-accent-text: #6ff2dc; --color-accent-soft: #0e3b45; --color-on-accent: #050714;
+  --color-pink: #ff6a4d; --color-sun: #ffc857; --color-amber: #ff7a45; --color-warn: #ffc857; --color-focus: #ffc857;
+  --gold: #ffc857; --gold2: #ffe08a; --gold3: #e0892d; --hair: #5d6fe0; --btn-a: #ff8a4d; --btn-b: #ff3d81; --btn-c: #c13cff; --btn-ink: #ffffff; --slab-ink: #050714;
+  --truth-a: #19d3c5; --truth-b: #2f6bff; --deep-a: #1f2a80; --deep-b: #0b0f3a; --ivory: #ffffff; --torch: #fff1c8; --star: #cfd8ff;
+}
+html[data-theme='nebula'] {
+  --color-bg: #07061a; --color-s1: #12103a; --color-s2: #1a1750; --color-s3: #2a2570; --color-line: #3b3190; --color-line2: #6a5cd0;
+  --color-txt: #ffffff; --color-txt2: #cfcbf5; --color-txt3: #9a95d0; --color-ink: #05040f; --color-cream: #ffffff;
+  --color-accent: #9d8cff; --color-accent-hover: #b4a8ff; --color-accent-text: #c0b6ff; --color-accent-soft: #231f66; --color-on-accent: #07061a;
+  --color-pink: #f0a03c; --color-sun: #ff8bd2; --color-amber: #e0892d; --color-warn: #f0b95a; --color-focus: #c0b6ff;
+  --gold: #ff9bdc; --gold2: #ff7fcb; --gold3: #a23a8c; --hair: #6a5cd0; --btn-a: #8b5cf6; --btn-b: #5b6cff; --btn-c: #3b82f6; --btn-ink: #ffffff; --slab-ink: #ffffff;
+  --truth-a: #7a5cff; --truth-b: #4d46c8; --deep-a: #2c2a8a; --deep-b: #0d0a33; --ivory: #ffffff; --torch: #ffe3f6; --star: #ffffff;
+}
+html[data-theme='velvet'] {
+  --color-bg: #0d0507; --color-s1: #1a0b0f; --color-s2: #26121a; --color-s3: #381a26; --color-line: #5a2a3b; --color-line2: #b07a5e;
+  --color-txt: #fdf0f0; --color-txt2: #e6c9c9; --color-txt3: #a98585; --color-ink: #1a0308; --color-cream: #fdf0f0;
+  --color-accent: #ff5a6e; --color-accent-hover: #ff7b8b; --color-accent-text: #ff9aa8; --color-accent-soft: #4a1320; --color-on-accent: #1a0308;
+  --color-pink: #f0c8a0; --color-sun: #f0c8a0; --color-amber: #f0c8a0; --color-warn: #f2c48d; --color-focus: #ffd9b8;
+  --gold: #f0c8a0; --gold2: #ffe2c8; --gold3: #c88a5e; --hair: #b07a5e; --btn-a: #ff7a85; --btn-b: #e0314f; --btn-c: #9c1133; --btn-ink: #ffffff; --slab-ink: #1a0308;
+  --truth-a: #ff6a7d; --truth-b: #b3203f; --deep-a: #4a1320; --deep-b: #1a0609; --ivory: #fdf0f0; --torch: #ffe9d2; --star: #ffd9b8;
+}
+html[data-theme='ice'] {
+  --color-bg: #060c14; --color-s1: #0d1824; --color-s2: #13243a; --color-s3: #1c3553; --color-line: #2a4a6e; --color-line2: #7aa2c8;
+  --color-txt: #eef6ff; --color-txt2: #c3d6ea; --color-txt3: #869fb9; --color-ink: #03121e; --color-cream: #eef6ff;
+  --color-accent: #5ccbff; --color-accent-hover: #86dbff; --color-accent-text: #9be0ff; --color-accent-soft: #0c3250; --color-on-accent: #03121e;
+  --color-pink: #cfe6f7; --color-sun: #cfe6f7; --color-amber: #cfe6f7; --color-warn: #cfe6f7; --color-focus: #9be0ff;
+  --gold: #cfe6f7; --gold2: #eef8ff; --gold3: #8aa6c0; --hair: #7aa2c8; --btn-a: #8ee0ff; --btn-b: #3aa7ff; --btn-c: #2563eb; --btn-ink: #021018; --slab-ink: #03121e;
+  --truth-a: #8ee0ff; --truth-b: #2a86e0; --deep-a: #123456; --deep-b: #061220; --ivory: #eef6ff; --torch: #eef8ff; --star: #cfe6f7;
+}

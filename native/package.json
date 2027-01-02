@@ -1,0 +1,6 @@
+{
+  "name": "truthloop-native",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Windows and Android shell for TRUTHLOOP. Built with Tauri (Rust). Not part of the main pnpm workspace."
+}

@@ -188,6 +188,18 @@ test('direct messages show unread, typing and seen', async ({ browser }) => {
   await bob.page.getByLabel('Message', { exact: true }).fill('hi');
   await bob.page.getByRole('button', { name: 'Send', exact: true }).click();
   await expect(ann.page.getByRole('log')).toContainText('hi');
+  // Themes and custom CSS stay on this device, and unsafe CSS is stripped.
+  await ann.page.goto('/settings');
+  await ann.page.getByRole('button', { name: /Crimson Velvet/ }).click();
+  await expect(ann.page.locator('html')).toHaveAttribute('data-theme', 'velvet');
+  await ann.page.getByLabel('Custom CSS').fill(':root { --color-bg: #123456; } .x { background: url(https://evil.test/a.png); }');
+  await ann.page.getByRole('button', { name: 'Apply', exact: true }).click();
+  const css = await ann.page.locator('#tl-custom').textContent();
+  expect(css).toContain('#123456');
+  expect(css).not.toContain('evil.test');
+  await ann.page.reload();
+  await expect(ann.page.locator('html')).toHaveAttribute('data-theme', 'velvet');
+  await noOverflow(ann.page, 'settings look');
   for (const p of players) await p.context.close();
 });
 

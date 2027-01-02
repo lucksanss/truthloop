@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { AVATAR_COLORS, type Me } from '@truthloop/shared';
 import { Alert, Avatar, Back, photoChanged } from '../components/ui';
+import Look from '../components/Look';
 import { api } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { prefs, savePrefs } from '../lib/useVoice';
@@ -71,6 +72,7 @@ export default function Settings() {
         <label className={check}><input type="checkbox" className="size-5 accent-accent" checked={audio.noiseSuppression} onChange={(e) => change({ noiseSuppression: e.target.checked })} />Noise suppression</label>
         <p className="text-[13px] text-txt3">Microphone, speaker and volume are chosen in the room after joining voice.</p>
       </section>
+      <Look />
       <section className="card">
         <h2 className="mb-3 text-lg">Account</h2>
         <dl className="grid grid-cols-2 gap-2"><dt className="text-txt3">Username</dt><dd>{me!.username}</dd><dt className="text-txt3">Role</dt><dd className="capitalize">{me!.role}</dd><dt className="text-txt3">Created</dt><dd>{new Date(me!.createdAt).toLocaleDateString()}</dd></dl>
