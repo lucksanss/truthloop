@@ -325,7 +325,7 @@ export async function createApp(env: Env) {
       if (!socketsOf(me).some((s) => s !== socket && s.data.roomId === roomId)) await rooms.connect(roomId, me, false);
     }
 
-    on('room:enter', enterSchema, async ({ roomId }, user) => {
+    on('room:enter', enterSchema, async ({ roomId, platform }, user) => {
       if (rooms.isPending(roomId, user.id)) {
         socket.data.waitingFor = roomId;
         await socket.join(waiting(roomId));
@@ -341,7 +341,7 @@ export async function createApp(env: Env) {
       if (socket.data.roomId && socket.data.roomId !== roomId) await leaveChannel();
       socket.data.roomId = roomId;
       await socket.join(channel(roomId));
-      await rooms.connect(roomId, user.id, true);
+      await rooms.connect(roomId, user.id, true, platform);
       return { state: rooms.snapshot(roomId, user.id), messages: await rooms.history(roomId) };
     });
     on('room:sync', enterSchema, async ({ roomId }, user) => ({ state: rooms.snapshot(roomId, user.id) }));

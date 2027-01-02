@@ -2,11 +2,18 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { io, type Socket } from 'socket.io-client';
 import type { Ack, Action, ChatMessage, RoomView } from '@truthloop/shared';
 import { api } from './api';
+import { isNativeApp } from './native';
 import { useAuth } from './auth';
 
 export const SOCKET_URL: string = import.meta.env.VITE_SOCKET_URL || (location.hostname === 'localhost' ? 'http://localhost:3001' : location.origin);
 export const rememberRoom = (id: string, code: string) => { try { localStorage.setItem(`tl-room-${id}`, code); } catch { /* storage blocked */ } };
 const recall = (id: string) => { try { return localStorage.getItem(`tl-room-${id}`); } catch { return null; } };
+
+/** Only native app shells/PWAs get app labels; ordinary browsers are labelled Web. */
+function clientPlatform(): 'mobile' | 'desktop' | 'web' {
+  if (!isNativeApp) return 'web';
+  return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ? 'mobile' : 'desktop';
+}
 
 export type Link = 'connecting' | 'online' | 'reconnecting' | 'waiting' | 'replaced' | 'removed';
 export interface Outgoing extends ChatMessage { status?: 'sending' | 'failed' }
@@ -47,7 +54,7 @@ export function useRoom(roomId: string) {
     socket.current = s;
 
     async function enter(canRejoin = true) {
-      const res = await s.timeout(8000).emitWithAck('room:enter', { roomId }).catch(() => null) as Ack<{ pending?: boolean; state?: RoomView; messages?: ChatMessage[] }> | null;
+      const res = await s.timeout(8000).emitWithAck('room:enter', { roomId, platform: clientPlatform() }).catch(() => null) as Ack<{ pending?: boolean; state?: RoomView; messages?: ChatMessage[] }> | null;
       if (stopped) return;
       if (!res) { retry = window.setTimeout(() => void enter(canRejoin), 2000); return; }
       if (res.ok) {

@@ -10,6 +10,7 @@ import { api } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { useRoom } from '../lib/useRoom';
 import { useVoice, type Voice } from '../lib/useVoice';
+import { Globe2, Monitor, Smartphone } from 'lucide-react';
 import { RoomForm } from './Home';
 
 export default function RoomScreen() {
@@ -108,6 +109,12 @@ function RoomInner({ roomId }: { roomId: string }) {
   );
 }
 
+function PlatformTag({ platform, compact = false }: { platform: MemberView['platform']; compact?: boolean }) {
+  const Icon = platform === 'mobile' ? Smartphone : platform === 'desktop' ? Monitor : Globe2;
+  const label = platform === 'mobile' ? 'Mobile app' : platform === 'desktop' ? 'Desktop app' : 'Web';
+  return <span title={label} aria-label={label} className={`inline-flex shrink-0 items-center gap-1 rounded-full border border-line2 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-txt3 ${compact ? 'mt-0.5' : 'ml-1.5 align-middle'}`}><Icon size={11} aria-hidden />{compact ? (platform === 'mobile' ? 'APP' : platform === 'desktop' ? 'PC' : 'WEB') : label}</span>;
+}
+
 function PlayerButton({ m, room, voice, compact, onClick }: { m: MemberView; room: RoomView; voice: Voice; compact?: boolean; onClick(): void }) {
   const role = room.turn && room.phase !== 'SELECT_QUESTIONER' ? (room.turn.questionerId === m.userId ? 'Questioner' : room.turn.answererId === m.userId ? 'Answerer' : '') : '';
   const tag = !m.connected ? 'Reconnect aagudhu...' : m.sittingOut ? 'Sitting out' : m.waiting ? 'Joins next round' : role || (voice.inVoice.includes(m.userId) ? 'In voice' : 'Connected');
@@ -115,8 +122,8 @@ function PlayerButton({ m, room, voice, compact, onClick }: { m: MemberView; roo
   return (
     <button onClick={onClick} aria-label={`${m.name}, ${tag}`} className={`flex rounded-xl ${compact ? 'min-w-11 flex-col items-center gap-0.5' : 'w-full items-center gap-2.5 p-2 text-left hover:bg-s2'} ${m.connected ? '' : 'opacity-60'}`}>
       <Avatar id={m.userId} name={m.name} color={m.color} size={36} className={`ring-offset-2 ring-offset-bg ${ring}`} />
-      {compact ? <span className="max-w-14 truncate text-xs text-txt2">{m.name}</span>
-        : <span className="min-w-0"><span className="block truncate font-semibold">{m.name}{m.isHost && <span className="ml-1 text-xs text-warn">Host</span>}</span><span className="block text-[13px] text-txt3">{tag}</span></span>}
+      {compact ? <span className="flex max-w-20 flex-col items-center"><span className="max-w-full truncate text-xs text-txt2">{m.name}</span><PlatformTag platform={m.platform} compact /></span>
+        : <span className="min-w-0"><span className="block truncate font-semibold">{m.name}<PlatformTag platform={m.platform} />{m.isHost && <span className="ml-1 text-xs text-warn">Host</span>}</span><span className="block text-[13px] text-txt3">{tag}</span></span>}
     </button>
   );
 }
@@ -177,7 +184,7 @@ function Lobby({ room, meId, voice, act, select }: { room: RoomView; meId: strin
           {room.members.map((m) => (
             <li key={m.userId} className="seat-in"><button onClick={() => select(m.userId)} className="flex w-full items-center gap-3 rounded-2xl border-[3px] border-ink bg-s2 px-3 py-2.5 text-left shadow-[0_5px_0_var(--color-ink)]">
               <span className={m.ready ? 'bob' : ''}><Avatar id={m.userId} name={m.name} color={m.color} /></span>
-              <span className="min-w-0 flex-1"><strong className="block truncate">{m.name}{m.userId === meId ? ' (you)' : ''}{m.isHost && <span className="ml-2 rounded-full border border-warn px-2 text-xs text-warn">Host</span>}</strong>
+              <span className="min-w-0 flex-1"><strong className="block truncate">{m.name}{m.userId === meId ? ' (you)' : ''}<PlatformTag platform={m.platform} />{m.isHost && <span className="ml-2 rounded-full border border-warn px-2 text-xs text-warn">Host</span>}</strong>
                 <span className="text-[13px] text-txt3">{!m.connected ? 'Reconnect aagudhu...' : voice.inVoice.includes(m.userId) ? (voice.speaking.includes(m.userId) ? 'Speaking' : 'In voice') : 'Connected'}</span></span>
               <span key={String(m.ready)} className={`text-[13px] font-bold ${m.ready ? 'stamp text-accent-text' : 'text-warn'}`}>{m.ready ? '✓ Ready' : 'Not Ready'}</span>
             </button></li>

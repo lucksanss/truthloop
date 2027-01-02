@@ -38,7 +38,7 @@ const msg = document.getElementById('msg'), retry = document.getElementById('ret
 async function go() {
   retry.hidden = true; let tries = 0;
   while (tries++ < 40) {
-    try { await fetch(SERVER + '/health', { mode: 'no-cors', cache: 'no-store' }); location.replace(SERVER); return; }
+    try { await fetch(SERVER + '/health', { mode: 'no-cors', cache: 'no-store' }); location.replace(SERVER + '/?app=1'); return; }
     catch { msg.textContent = navigator.onLine ? 'Server wake aagudhu... wait pannunga.' : 'Internet illa. Connection check pannunga.'; await new Promise((r) => setTimeout(r, 3000)); }
   }
   msg.textContent = 'Connect aagala.'; retry.hidden = false;
