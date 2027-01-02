@@ -29,91 +29,18 @@ button{margin-top:1.25rem;padding:.75rem 1.5rem;border-radius:999px;border:1px s
 <button id="retry" type="button">Try now</button>
 <p class="hint" id="hint">Connecting automatically. Keep this screen open.</p>
 </main>
+
 <script>
 const SERVER='https://truthloop-75at.onrender.com';
-const HEALTH=SERVER+'/health';
-const msg=document.getElementById('msg');
-const hint=document.getElementById('hint');
-const retry=document.getElementById('retry');
 
-let controller=null;
-let wake=null;
-let attempt=0;
-let opened=false;
-
-function wait(ms){
- return new Promise(resolve=>{
-  const timer=setTimeout(()=>{
-   wake=null;
-   resolve();
-  },ms);
-  wake=()=>{
-   clearTimeout(timer);
-   wake=null;
-   resolve();
-  };
- });
+function openGame(){
+  window.location.replace(SERVER);
 }
 
-async function probe(){
- controller=new AbortController();
- const current=controller;
- const timeout=setTimeout(()=>current.abort(),20000);
- try{
-  await fetch(HEALTH+'?t='+Date.now(),{
-   mode:'no-cors',
-   cache:'no-store',
-   signal:current.signal
-});
-return true;
- }catch{
-  return false;
- }finally{
-  clearTimeout(timeout);
-  if(controller===current)controller=null;
- }
-}
+document.getElementById('retry')
+  .addEventListener('click',openGame);
 
-async function connect(){
- while(!opened){
-  if(!navigator.onLine){
-   msg.textContent='Internet connection unavailable.';
-   hint.textContent='Waiting for your connection...';
-   await wait(2500);
-   continue;
-  }
-
-  msg.textContent=attempt===0
-   ?'Connecting to TRUTHLOOP...'
-   :'Server is waking up. Retrying automatically...';
-  hint.textContent='Please keep this screen open.';
-
-  if(await probe()){
-   opened=true;
-   msg.textContent='Connected! Opening TRUTHLOOP...';
-   location.replace(SERVER);
-   return;
-  }
-
-  attempt++;
-  const delay=Math.min(15000,2000*Math.pow(1.5,Math.min(attempt-1,6)));
-  msg.textContent='Server is not ready yet. Retrying...';
-  hint.textContent='Next retry in '+Math.ceil(delay/1000)+' seconds.';
-  await wait(delay);
- }
-}
-
-retry.addEventListener('click',()=>{
- if(controller)controller.abort();
- if(wake)wake();
-});
-
-window.addEventListener('online',()=>{
- if(controller)controller.abort();
- if(wake)wake();
-});
-
-connect();
+openGame();
 </script>
 </body>
 </html>
