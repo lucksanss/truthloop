@@ -5,7 +5,7 @@
   "identifier": "app.truthloop.game",
   "build": { "frontendDist": "../splash" },
   "app": {
-    "windows": [{ "title": "TRUTHLOOP", "width": 1100, "height": 760, "minWidth": 360, "minHeight": 560, "center": true }],
+    "windows": [{ "title": "TRUTHLOOP", "url": "https://truthloop-75at.onrender.com", "width": 1100, "height": 760, "minWidth": 360, "minHeight": 560, "center": true }],
     "security": { "csp": null }
   },
   "bundle": {

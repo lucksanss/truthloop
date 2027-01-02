@@ -131,7 +131,7 @@ Settings has a **Look** section: five built-in themes (Emerald Noir, Aurora Nigh
 
 ## Windows and Android apps (Rust, Tauri 2)
 `native/` is a small Tauri (Rust) shell that opens the hosted game, so phones, PCs and the iPhone web app all play in the same rooms and site updates reach the apps without a new download. `.github/workflows/native.yml` builds a Windows installer (.exe) and an Android APK on GitHub; pushes to `main` publish them on the **apps-latest** release.
-- The server address is in `native/splash/index.html` (`SERVER`). Change it if you move the server.
+- The server address is in `native/src-tauri/tauri.conf.json` (`url`). Change it if you move the server. The app opens the site directly; `native/splash` is only a fallback page.
 - Windows is unsigned, so Windows SmartScreen asks for More info, then Run anyway.
 - The Android APK is arm64 and debug-signed, so it installs directly but each build has a new signature: uninstall the old one before installing a new build. Microphone permission is added for voice chat.
 - Built on GitHub's servers and confirmed to compile; not yet opened on a real phone or PC by the author.
