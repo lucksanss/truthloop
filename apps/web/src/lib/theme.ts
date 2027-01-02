@@ -1,10 +1,11 @@
 export interface ThemeInfo { id: string; name: string; note: string; swatch: [string, string, string] }
 export const THEMES: ThemeInfo[] = [
-  { id: 'noir', name: 'Emerald Noir', note: 'Green, black and gold', swatch: ['#060908', '#2fd08f', '#e6c779'] },
-  { id: 'aurora', name: 'Aurora Night', note: 'Ocean and sunset', swatch: ['#080b1f', '#19d3c5', '#ff3d81'] },
-  { id: 'nebula', name: 'Nebula', note: 'Deep space violet', swatch: ['#07061a', '#7a5cff', '#ff9bdc'] },
-  { id: 'velvet', name: 'Crimson Velvet', note: 'Red and rose gold', swatch: ['#0d0507', '#ff5a6e', '#f0c8a0'] },
-  { id: 'ice', name: 'Midnight Ice', note: 'Blue and silver', swatch: ['#060c14', '#5ccbff', '#cfe6f7'] },
+  { id: 'noir', name: 'Emerald Noir', note: 'Forest green · champagne', swatch: ['#080e0b', '#2fd08f', '#e6c779'] },
+  { id: 'aurora', name: 'Aurora Night', note: 'Deep teal · warm amber', swatch: ['#09111a', '#65c9ad', '#d9c18c'] },
+  { id: 'nebula', name: 'Soft Nebula', note: 'Smoky violet · muted rose', swatch: ['#11101a', '#aa9acb', '#d7a6b8'] },
+  { id: 'velvet', name: 'Crimson Velvet', note: 'Warm charcoal · rosewood', swatch: ['#171112', '#d88a82', '#d8b58c'] },
+  { id: 'ice', name: 'Midnight Ice', note: 'Slate blue · silver', swatch: ['#0c141c', '#83b9ce', '#c9c4b5'] },
+  { id: 'paper', name: 'Paper', note: 'Warm white · forest green', swatch: ['#f1f0eb', '#24765b', '#987b4d'] },
 ];
 const THEME_KEY = 'tl-theme', CSS_KEY = 'tl-css';
 export const MAX_CSS = 6000;
