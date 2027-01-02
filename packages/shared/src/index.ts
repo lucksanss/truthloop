@@ -11,7 +11,8 @@ export const TRUTH_LIMIT = 2;
 
 export interface Me { id: string; username: string; displayName: string; color: string; role: Role; mustChangePassword: boolean; createdAt: string }
 export interface AdminUser extends Me { status: 'active' | 'disabled' }
-export interface MemberView { userId: string; name: string; color: string; ready: boolean; connected: boolean; sittingOut: boolean; waiting: boolean; isHost: boolean }
+export type ClientPlatform = 'mobile' | 'desktop' | 'web';
+export interface MemberView { userId: string; name: string; color: string; platform: ClientPlatform; ready: boolean; connected: boolean; sittingOut: boolean; waiting: boolean; isHost: boolean }
 export interface Turn { id: string; questionerId: string | null; answererId: string | null; choice: Choice | null; autoDare: boolean }
 export interface RoomView {
   id: string; code: string; name: string; maxPlayers: number; comfort: (typeof COMFORT)[number];
@@ -64,7 +65,7 @@ export const actionSchema = z.discriminatedUnion('type', [
 ]);
 export type Action = z.infer<typeof actionSchema>;
 export const actionEnvelope = z.object({ roomId: z.uuid(), version: z.number().int().nonnegative(), actionId: z.uuid(), action: actionSchema });
-export const enterSchema = z.object({ roomId: z.uuid() });
+export const enterSchema = z.object({ roomId: z.uuid(), platform: z.enum(['mobile', 'desktop', 'web']).optional() });
 export const chatSchema = z.object({ roomId: z.uuid(), clientId: z.uuid(), text: z.string().trim().min(1).max(500) });
 export interface Person { id: string; name: string; color: string }
 export interface DmMessage { id: string; clientId: string; from: string; to: string; text: string; createdAt: string; readAt: string | null }
