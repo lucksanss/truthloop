@@ -60,13 +60,12 @@ async function probe(){
  const current=controller;
  const timeout=setTimeout(()=>current.abort(),20000);
  try{
-  const response=await fetch(HEALTH+'?t='+Date.now(),{
+  await fetch(HEALTH+'?t='+Date.now(),{
+   mode:'no-cors',
    cache:'no-store',
    signal:current.signal
-  });
-  if(!response.ok)return false;
-  const data=await response.json();
-  return data.ok===true;
+});
+return true;
  }catch{
   return false;
  }finally{
