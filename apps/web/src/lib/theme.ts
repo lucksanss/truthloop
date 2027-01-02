@@ -53,7 +53,7 @@ export function setAccent(hex: string) {
   if (!/^#[0-9a-f]{6}$/i.test(hex)) { el?.remove(); write('tl-accent', null); return; }
   if (!el) { el = document.createElement('style'); el.id = 'tl-accent'; document.head.insertBefore(el, document.getElementById('tl-custom')); }
   const ink = inkFor(hex);
-  el.textContent = `:root:root { --color-accent: ${hex}; --btn-a: ${hex}; --btn-b: ${hex}; --btn-c: ${hex}; --truth-a: ${hex}; --truth-b: ${hex};
+  el.textContent = `:root { --color-accent: ${hex}; --head: ${hex}; --color-sun: ${hex}; --color-focus: ${hex}; --btn-a: ${hex}; --btn-b: ${hex}; --btn-c: ${hex}; --truth-a: ${hex}; --truth-b: ${hex};
     --color-accent-text: color-mix(in srgb, ${hex} 70%, var(--color-txt)); --color-accent-hover: ${hex}; --color-accent-soft: color-mix(in srgb, ${hex} 20%, var(--color-bg));
     --color-on-accent: ${ink}; --btn-ink: ${ink}; --slab-ink: ${ink}; --color-ink: ${ink}; }`;
   write('tl-accent', hex);
@@ -67,15 +67,29 @@ export function applyStoredLook() {
 }
 
 /** A prompt people can paste into Claude to get CSS for the look they describe. */
-export const CLAUDE_PROMPT = `I use a game website called TRUTHLOOP. It lets me add my own CSS. Write CSS for this look: [describe it here, for example "pastel pink and cream, soft and cute"].
+export const CLAUDE_PROMPT = `I use a Truth or Dare website called TRUTHLOOP, mostly on a phone. It lets me paste my own CSS. Write CSS for this look: [describe it here, for example "sunset orange glass, warm and soft"].
+
+Reply with CSS only, in one code block, under 5000 characters. No explanation.
+
+The design: a full-screen page with decorative shapes behind it, frosted glass cards with rounded corners, pill-shaped gradient buttons, a large two-colour headline, and a dark "spotlight" stage where a torch beam spins and picks a player.
+
+1. Set ALL of these on :root (hex colours, 8-digit hex where you need see-through).
+Page and text: --color-bg, --color-s1, --color-s2, --color-s3 (panels, page-side to lighter), --color-line, --color-line2 (borders), --color-txt, --color-txt2, --color-txt3 (strong to soft)
+Highlight: --color-accent, --color-accent-text (accent used as text on the page), --color-accent-soft (selected background), --color-on-accent (text on the accent), --color-focus
+Buttons: --btn-a, --btn-b, --btn-c (left to right gradient), --btn-ink (button text)
+Glass cards: --glass (see-through card fill), --edge (see-through card border)
+Headline's coloured word: --head and --color-sun
+Background shapes: --art1, --art2
+Truth and Dare blocks: --truth-a (Truth fill), --gold (Dare fill and second colour), --color-pink, --color-amber (same as --gold), --slab-ink and --color-ink (text on those fills)
+Spotlight stage: --deep-a, --deep-b (keep both DARK even in a light look), --torch (beam centre, a very light colour)
+Shape: --radius (cards, e.g. 24px), --btn-radius (buttons, e.g. 999px)
+
+2. If the look is light, also set color-scheme: light; and --ivory to a dark text colour, and add: .scatter-name { color: #ffffff; }
+If it is dark, set color-scheme: dark; and --ivory to a light text colour.
+
+3. Optional extra rules, only on these classes: .card (panels), .btn-primary (main button), .btn-secondary, .code-pill (the "Enter code" bar), .icon-round (card icons), .hl (coloured word in the headline), .wordmark, .field (inputs), .bar (top bar), .scatter (spotlight stage), .backdrop (background shapes; use display: none to remove them).
 
 Rules:
-- Reply with CSS only, in one code block. No explanation.
-- Change the look by setting these variables on :root (use hex colours). Keep text readable against the background.
-  --color-bg (page background), --color-s1, --color-s2, --color-s3 (panel shades, dark to lighter), --color-line (borders), --color-txt, --color-txt2, --color-txt3 (text, strong to soft),
-  --color-accent (main highlight), --color-accent-text, --color-on-accent (text on the accent colour),
-  --gold, --gold2, --gold3 (secondary highlight), --hair (thin outlines),
-  --btn-a, --btn-b, --btn-c (main button gradient), --btn-ink (button text),
-  --truth-a, --truth-b (Truth card gradient), --slab-ink (text on Truth and Dare cards), --deep-a, --deep-b (dark panel gradient).
-- You may add a few normal rules such as border-radius or font-family for .card, .btn and body.
-- Do not use url(), @import, images or fonts from the internet. They are blocked.`;
+- Text must be easy to read on every background, including button text and Truth and Dare text.
+- Do not use url(), @import, web fonts or images. They are blocked.
+- Do not change sizes, positions or display of anything except hiding .backdrop.`;
