@@ -42,7 +42,7 @@ html[data-theme='paper'] {
   --color-txt:#20231f; --color-txt2:#555b55; --color-txt3:#7b8079; --color-ink:#ffffff; --color-cream:#fffdf8;
   --color-accent:#24765b; --color-accent-hover:#318b6d; --color-accent-text:#216d53; --color-accent-soft:#e0eee7; --color-on-accent:#ffffff;
   --color-pink:#c48d69; --color-sun:#d7b77b; --color-amber:#c48d69; --color-warn:#b47b36; --color-focus:#27785d;
-  --gold:#987b4d; --gold2:#c6ad7c; --gold3:#80633d; --hair:#d5d0c5; --btn-a:#27785d; --btn-b:#216b53; --btn-c:#1b5947; --btn-ink:#ffffff; --slab-ink:#ffffff;
+  --gold:#987b4d; --gold2:#c6ad7c; --gold3:#80633d; --hair:#d5d0c5; --btn-a:#27785d; --btn-b:#216b53; --btn-c:#1b5947; --btn-ink:#ffffff; --slab-ink:#173c2b;
   --truth-a:#388c6e; --truth-b:#216b53; --deep-a:#e4eee8; --deep-b:#d5e4da; --ivory:#20231f; --torch:#d9b77b; --star:#b9b4a8;
   --surface-card:#ffffff; --surface-card-2:#f8f7f3; --surface-field:#f4f3ef; --surface-bar:#ffffffed; --surface-border:#22251b16; --surface-shadow:#26332812;
 }
@@ -86,3 +86,33 @@ html[data-theme='paper'] ::placeholder { color:#85877f; }
 html[data-theme='paper'] .btn-ghost { color:var(--color-txt2); }
 html[data-theme='paper'] .btn-secondary[aria-pressed='true'] { color:var(--color-on-accent); }
 html[data-theme='paper'] .credits { opacity:.8; }
+
+/* Paper preset: override the original dark-only component treatments as well as the tokens. */
+html[data-theme='paper'] body { background:var(--color-bg); color:var(--color-txt); }
+html[data-theme='paper'] .card {
+  background:var(--surface-card);
+  color:var(--color-txt);
+  border-color:var(--color-line);
+  box-shadow:0 8px 24px var(--surface-shadow);
+}
+html[data-theme='paper'] .field {
+  background:var(--surface-field);
+  color:var(--color-txt);
+  border-color:var(--color-line);
+}
+html[data-theme='paper'] .bar {
+  background:var(--surface-bar);
+  color:var(--color-txt);
+  border-color:var(--surface-border);
+}
+html[data-theme='paper'] .slab,
+html[data-theme='paper'] .pick-card.bg-accent {
+  color:var(--slab-ink);
+}
+html[data-theme='paper'] .wordmark {
+  background:linear-gradient(95deg,#173c2b 20%,var(--gold) 90%);
+  -webkit-background-clip:text;
+  background-clip:text;
+}
+html[data-theme='paper'] .btn-primary { color:#fff; }
+html[data-theme='paper'] .btn-secondary { background:#fff; color:#20231f; border-color:#dedbd2; }
