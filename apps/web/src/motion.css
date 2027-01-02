@@ -1,10 +1,10 @@
 /* Motion. Everything here ends in the element's normal state, so reduced motion (index.css) just shows it. */
 
 /* The loop: a light that keeps travelling round the infinity path. */
-.loop-track { opacity: 0.35; }
+.loop-track { opacity: 1; }
 .loop-comet { stroke-dasharray: 22 78; animation: loop-run 2.4s linear infinite; filter: drop-shadow(0 0 2px currentColor); }
-.loop-comet { color: var(--color-pink); }
-.loop-comet.second { animation-delay: -1.2s; color: var(--color-sun); }
+.loop-comet { color: #ffffffaa; }
+.loop-comet.second { animation-delay: -1.2s; }
 @keyframes loop-run { to { stroke-dashoffset: -100; } }
 
 /* Buttons squash when pressed. */

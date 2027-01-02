@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { LogOut, Shield } from 'lucide-react';
+import { ArrowRight, CodeXml, LogOut, Shield, Sun, Users } from 'lucide-react';
+import { CardArt } from '../components/Art';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import type { RoomSettings } from '@truthloop/shared';
 import { Alert, Avatar, Back, Logo } from '../components/ui';
@@ -19,22 +20,32 @@ export function Home() {
   useEffect(() => { api<{ rooms: typeof rooms }>('/rooms').then((r) => setRooms(r.rooms), () => {}); }, []);
   return (
     <>
-      <header className="bar safe-t flex min-h-16 items-center gap-3 border-b-[3px] px-4">
-        <span className="font-display flex-1 text-xl text-sun">TRUTHLOOP</span>
-        {me!.role === 'admin' && <Link to="/admin" className="btn-ghost" aria-label="Admin"><Shield size={20} /></Link>}
-        <Link to="/settings" aria-label="Profile and settings" className="rounded-full"><Avatar id={me!.id} name={me!.displayName} color={me!.color} size={44} /></Link>
-        <button className="btn-secondary w-11 px-0" aria-label="Logout" onClick={() => void logout()}><LogOut size={20} /></button>
+      <header className="bar safe-t flex min-h-16 items-center gap-1.5 border-b px-3">
+        <Logo className="h-6 w-9 shrink-0" />
+        <span className="font-display min-w-0 flex-1 truncate text-base max-[359px]:invisible">TRUTHLOOP</span>
+        <Link to="/settings" className="btn-ghost w-10 !px-0" aria-label="Themes"><Sun size={20} /></Link>
+        {me!.role === 'admin' && <Link to="/admin" className="btn-ghost w-10 !px-0" aria-label="Admin"><Shield size={20} /></Link>}
+        <Link to="/settings" aria-label="Profile and settings" className="rounded-full"><Avatar id={me!.id} name={me!.displayName} color={me!.color} size={40} /></Link>
+        <button className="btn-secondary w-11 !px-0" aria-label="Logout" onClick={() => void logout()}><LogOut size={20} /></button>
       </header>
       <main className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-8 lg:grid lg:max-w-6xl lg:grid-cols-2 lg:content-center lg:items-center lg:gap-x-14 lg:px-8 lg:min-h-[calc(100dvh-4rem)]">
         {denied && <div className="lg:col-span-2"><Alert tone="warn">That page is for admins.</Alert></div>}
         <div>
-          <Logo className="pop mb-5 h-16 w-28 lg:h-28 lg:w-48" />
-          <h1 className="headline text-4xl leading-tight sm:text-5xl lg:text-6xl">Game-ku ready ah, {me!.displayName}?</h1>
+          <h1 className="headline text-4xl leading-tight sm:text-5xl lg:text-6xl">Game-ku ready ah, <span className="hl block text-[1.2em]">{me!.displayName}?</span></h1>
           <p className="mt-2 text-txt2">New room create pannalama? Illa room code enter panni join pannunga.</p>
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 lg:gap-6">
-          <section className="lift seat-in card flex flex-col gap-3"><h2 className="text-2xl">New room create pannalama?</h2><p className="flex-1 text-txt2">Choose the size, comfort level and length. You’ll be the host.</p><Link to="/game/create" className="btn-primary">Create Room</Link></section>
-          <section className="lift seat-in card flex flex-col gap-3 [animation-delay:90ms]"><h2 className="text-2xl">Room code enter panni join pannunga.</h2><p className="flex-1 text-txt2">Room code six characters irukkanum.</p><Link to="/join" className="btn-secondary">Enter code</Link></section>
+          <section className="hero-card seat-in card relative flex flex-col gap-4">
+            <CardArt />
+            <div className="flex gap-4"><span className="icon-round"><Users size={24} aria-hidden /></span>
+              <div className="min-w-0 flex-1"><h2 className="text-xl">New room create pannalama?</h2><p className="mt-1 text-[14px] text-txt2">Choose the size, comfort level and length. You’ll be the host.</p></div></div>
+            <Link to="/game/create" className="btn-primary !text-base">Create Room<ArrowRight size={18} aria-hidden /></Link>
+          </section>
+          <section className="seat-in card flex flex-col gap-4 [animation-delay:90ms]">
+            <div className="flex gap-4"><span className="icon-round"><CodeXml size={24} aria-hidden /></span>
+              <div className="min-w-0 flex-1"><h2 className="text-lg">Room code enter panni join pannunga.</h2><p className="mt-1 text-[14px] text-txt3">Room code six characters irukkanum.</p></div></div>
+            <Link to="/join" className="code-pill"><span>Enter code</span><i aria-hidden><ArrowRight size={18} /></i></Link>
+          </section>
         </div>
         <section className="card flex flex-wrap items-center gap-3 lg:col-span-2">
           <div className="min-w-0 flex-1"><h2 className="text-xl">Messages</h2><p className="text-txt2">Friends-kitta thaniya chat pannunga.</p></div>

@@ -1,20 +1,21 @@
 export interface ThemeInfo { id: string; name: string; note: string; swatch: [string, string, string] }
 export const THEMES: ThemeInfo[] = [
-  { id: 'noir', name: 'Emerald Noir', note: 'Soft green and sand', swatch: ['#0c100f', '#5fbf98', '#c9b383'] },
-  { id: 'graphite', name: 'Graphite', note: 'Plain grey and white', swatch: ['#0f1012', '#2a2d32', '#d9dce2'] },
-  { id: 'midnight', name: 'Midnight', note: 'Navy and soft blue', swatch: ['#0b1018', '#222e44', '#7ea6d9'] },
-  { id: 'mocha', name: 'Mocha', note: 'Warm brown and clay', swatch: ['#14100e', '#332823', '#d49a7a'] },
-  { id: 'paper', name: 'Paper', note: 'Light and simple', swatch: ['#f4f4f1', '#ffffff', '#1f6f54'] },
+  { id: 'violet', name: 'Violet Liquid', note: 'Dark glass and bubbles', swatch: ['#0b0b20', '#9b6ef3', '#2c4a8c'] },
+  { id: 'sky', name: 'Sky', note: 'Light and blue', swatch: ['#e8effd', '#1877f2', '#0ea5e9'] },
+  { id: 'aurora', name: 'Aurora', note: 'Northern lights', swatch: ['#06202e', '#72e9c4', '#7dc4ff'] },
+  { id: 'mono', name: 'Mono', note: 'White and black', swatch: ['#ededee', '#ffffff', '#17171a'] },
+  { id: 'neon', name: 'Neon Cube', note: 'Electric navy', swatch: ['#070a24', '#8b46f0', '#0d8bd9'] },
+  { id: 'blossom', name: 'Blossom', note: 'Soft pink', swatch: ['#fdeee9', '#ff9db2', '#ffc58a'] },
 ];
 /** Extra choices on top of a theme. The first option in each list is the default. */
 export const OPTIONS = {
   corners: { label: 'Corners', choices: [['soft', 'Soft'], ['sharp', 'Sharp'], ['round', 'Round']] },
-  surface: { label: 'Panels', choices: [['solid', 'Solid'], ['glass', 'Glass']] },
-  font: { label: 'Headings', choices: [['serif', 'Serif'], ['sans', 'Clean']] },
+  surface: { label: 'Panels', choices: [['glass', 'Glass'], ['solid', 'Solid']] },
+  font: { label: 'Headings', choices: [['sans', 'Clean'], ['serif', 'Serif']] },
   motion: { label: 'Motion', choices: [['full', '3D'], ['calm', 'Calm']] },
 } as const;
 export type Option = keyof typeof OPTIONS;
-export const ACCENTS = ['#5fbf98', '#7ea6d9', '#a99bd6', '#d49a7a', '#d58ca0', '#c9b383'];
+export const ACCENTS = ['#8b7cf6', '#1877f2', '#72e9c4', '#f29a6b', '#ff9db2', '#e0b858'];
 const THEME_KEY = 'tl-theme', CSS_KEY = 'tl-css';
 export const MAX_CSS = 6000;
 
@@ -27,7 +28,7 @@ export function cleanCss(css: string): string {
 const read = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 const write = (k: string, v: string | null) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch { /* private mode: the look just won't persist */ } };
 
-export const currentTheme = () => { const t = read(THEME_KEY); return THEMES.some((x) => x.id === t) ? t! : 'noir'; };
+export const currentTheme = () => { const t = read(THEME_KEY); return THEMES.some((x) => x.id === t) ? t! : 'violet'; };
 export const currentCss = () => read(CSS_KEY) ?? '';
 export function setTheme(id: string) { document.documentElement.dataset.theme = id; write(THEME_KEY, id); }
 export function setCustomCss(css: string) {

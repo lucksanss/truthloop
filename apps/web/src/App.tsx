@@ -1,3 +1,4 @@
+import { Backdrop } from './components/Art';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useRegisterSW } from 'virtual:pwa-register/react';
@@ -75,6 +76,7 @@ export default function App() {
   return (
     <>
       <Banners />
+      <Backdrop />
       <p className="credits" aria-label="Credits">Made by Lucksan · Co-authored by Claude · Planned by ChatGPT · Designed by Vaish__</p>
       <Routes>
         <Route path="/login" element={<Login />} />

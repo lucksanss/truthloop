@@ -1,17 +1,18 @@
 @import 'tailwindcss';
 @import './motion.css';
 
-/* Calm surfaces: flat colour, one accent, no glow. Every colour is a variable so themes and custom CSS reach all of it. */
-/* Defaults are Emerald Noir. :where() keeps specificity at zero so a person's own :root CSS always wins. */
-:where(:root) { --gold: #c9b383; --gold2: #d8c598; --gold3: #b09a6a; --hair: #55635c; --btn-a: #5fbf98; --btn-b: #55b48e; --btn-c: #4ca883; --btn-ink: #06150f; --slab-ink: #07140f;
-  --truth-a: #6fbf9d; --truth-b: #5aa687; --deep-a: #17241f; --deep-b: #101916; --ivory: #ecebe4; --torch: #fff4d6;
-  --radius: 18px; --btn-radius: 12px; --glow: 10%; }
+/* Glassy panels, pill buttons with a sweep of colour, one backdrop per theme. Every colour is a variable. */
+/* Defaults are Violet. :where() keeps specificity at zero so a person's own :root CSS always wins. */
+:where(:root) {
+  --gold: #7fc4ff; --gold2: #7fc4ff; --gold3: #7fc4ff; --hair: #6f6fc0; --btn-a: #9b6ef3; --btn-b: #6a5ae0; --btn-c: #2c4a8c; --btn-ink: #ffffff;
+  --truth-a: #a998ff; --truth-b: #a998ff; --slab-ink: #0d0b24; --glass: #22224899; --edge: #ffffff2e; --head: #a78bfa; --art1: #7c3aed; --art2: #2563eb;
+  --deep-a: #24245a; --deep-b: #0d0d28; --ivory: #f5f4ff; --torch: #fff4d6; --radius: 24px; --btn-radius: 999px; }
 @theme {
-  --color-bg: #0c100f; --color-s1: #131917; --color-s2: #19211e; --color-s3: #232d29; --color-line: #2a3531; --color-line2: #55635c;
-  --color-txt: #ecebe4; --color-txt2: #bfc3bb; --color-txt3: #8b928a; --color-ink: #07140f; --color-cream: #ecebe4;
-  --color-accent: #5fbf98; --color-accent-hover: #74cbaa; --color-accent-text: #8fd3b7; --color-accent-soft: #17332a; --color-on-accent: #06150f;
-  --color-pink: #c9b383; --color-sun: #c9b383; --color-amber: #c9b383; --color-warn: #d9b86c; --color-danger: #e98b7d; --color-info: #93bce4; --color-focus: #c9b383;
-  --font-sans: 'Inter Variable', system-ui, sans-serif; --font-display: 'Playfair Display Variable', Georgia, serif;
+  --color-bg: #0b0b20; --color-s1: #15152f; --color-s2: #1d1d40; --color-s3: #292a55; --color-line: #2e2f5c; --color-line2: #6f6fc0;
+  --color-txt: #f5f4ff; --color-txt2: #cdcbe8; --color-txt3: #9a98c0; --color-ink: #0d0b24; --color-cream: #f5f4ff;
+  --color-accent: #8b7cf6; --color-accent-hover: #9d90fa; --color-accent-text: #b3a4ff; --color-accent-soft: #262158; --color-on-accent: #0b0b20;
+  --color-pink: #7fc4ff; --color-sun: #b3a4ff; --color-amber: #7fc4ff; --color-warn: #e6c372; --color-danger: #ff8f86; --color-info: #93bce4; --color-focus: #b3a4ff;
+  --font-sans: 'Inter Variable', system-ui, sans-serif; --font-display: 'Inter Variable', system-ui, sans-serif;
 }
 
 @layer base {
@@ -32,13 +33,13 @@
 }
 
 @layer components {
-    .btn-primary { @apply btn min-h-12 text-lg font-bold; color: var(--btn-ink); background: linear-gradient(180deg, var(--btn-a), var(--btn-c)); border-color: transparent; }
+    .btn-primary { @apply btn min-h-12 text-lg font-bold; color: var(--btn-ink); background: linear-gradient(100deg, var(--btn-a), var(--btn-b) 55%, var(--btn-c)); border-color: #ffffff40; box-shadow: 0 10px 24px -10px var(--btn-b); }
     .btn-secondary { @apply btn text-txt; background: color-mix(in srgb, var(--color-txt) 5%, var(--color-bg)); }
     .btn-secondary[aria-pressed='true'] { @apply bg-accent text-ink; }
   .btn-ghost { @apply btn border-transparent text-txt2 shadow-none; }
   .btn-danger { @apply btn bg-danger font-bold text-ink; }
     .field { @apply h-12 w-full min-w-0 border border-line bg-bg px-3.5 text-base text-txt aria-invalid:border-danger; border-radius: var(--btn-radius); }
-    .card { @apply border p-5; border-radius: var(--radius); border-color: var(--color-line); background: var(--color-s1); box-shadow: 0 8px 24px #0000001f; }
+    .card { @apply border p-5; border-radius: var(--radius); border-color: var(--edge); background: var(--color-s1); box-shadow: 0 16px 40px -18px #0006; }
   /* Highlighted panels keep their colour but become glowing glass. */
     .slab { --color-txt: var(--slab-ink); --color-txt2: var(--slab-ink); --color-txt3: var(--slab-ink); color: var(--slab-ink); }
   .page { @apply mx-auto flex w-full max-w-xl flex-col gap-6 px-4 py-6; }
@@ -66,9 +67,6 @@
 @media (min-width: 1600px) and (min-height: 900px) { html { font-size: 112.5%; } }
 .lift:hover { translate: 0 -4px; }
 
-/* One quiet wash of the theme colour at the top of every screen. */
-body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background: radial-gradient(80% 45% at 50% 0%, color-mix(in srgb, var(--color-accent) var(--glow), transparent), transparent 70%); }
 
 .wordmark { color: var(--color-txt); font-weight: 800; letter-spacing: -0.01em; }
 .slab { rotate: 0deg !important; }
@@ -91,16 +89,22 @@ body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-even
 .tile { color: var(--color-txt); background: var(--color-s3) !important; border: 1px solid var(--color-line2) !important; box-shadow: none !important; }
 
 /* Credits sit in the bottom edge of every screen, inside the padding under the bottom bars. */
-.credits { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; margin: 0; padding: 0 8px calc(1px + env(safe-area-inset-bottom) * 0.3); text-align: center; font-size: 9px; line-height: 11px; color: var(--color-txt3); pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.credits { background: color-mix(in srgb, var(--color-bg) 92%, transparent); position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; margin: 0; padding: 0 8px calc(1px + env(safe-area-inset-bottom) * 0.3); text-align: center; font-size: 9px; line-height: 11px; color: var(--color-txt3); pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 380px) { .credits { white-space: normal; font-size: 8px; line-height: 10px; } }
 
 
 /* Settings choices. */
-html[data-surface='glass'] .card { background: color-mix(in srgb, var(--color-s2) 55%, transparent); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-color: color-mix(in srgb, var(--color-txt) 16%, transparent); }
-html[data-surface='glass'] { --glow: 28%; }
+html[data-surface='glass'] .card { background: var(--glass); backdrop-filter: blur(20px) saturate(150%); -webkit-backdrop-filter: blur(20px) saturate(150%); }
 html[data-motion='calm'] *, html[data-motion='calm'] *::before, html[data-motion='calm'] *::after { animation-timeline: auto !important; }
 html[data-motion='calm'] :is(.logo3d, .card, .page, main, .bob, .reveal, ul[aria-label] > li) { animation: none !important; }
 html[data-motion='calm'] .tilt3d { transform: none !important; }
 html[data-corners='sharp'] { --radius: 6px; --btn-radius: 4px; }
-html[data-corners='round'] { --radius: 28px; --btn-radius: 999px; }
-html[data-font='sans'] { --font-display: var(--font-sans); }
+html[data-corners='round'] { --radius: 34px; --btn-radius: 999px; }
+html[data-font='serif'] { --font-display: 'Playfair Display Variable', Georgia, serif; }
+
+/* Home screen. */
+.hl { color: var(--head); }
+.icon-round { display: grid; place-items: center; flex: none; width: 52px; height: 52px; border-radius: 50%; background: color-mix(in srgb, var(--color-txt) 8%, transparent); border: 1px solid var(--edge); color: var(--color-accent-text); }
+.code-pill { display: flex; align-items: center; min-height: 52px; padding: 5px; border-radius: var(--btn-radius); border: 1px solid color-mix(in srgb, var(--color-accent) 35%, transparent); background: color-mix(in srgb, var(--color-bg) 45%, transparent); font-weight: 600; }
+.code-pill > span { flex: 1; text-align: center; padding-left: 40px; }
+.code-pill > i { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--btn-radius); color: var(--btn-ink); background: linear-gradient(135deg, var(--btn-a), var(--btn-b)); }

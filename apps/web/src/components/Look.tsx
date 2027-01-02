@@ -35,7 +35,7 @@ export default function Look() {
           <button type="button" className="btn-secondary" aria-pressed={!accent} onClick={() => shade('')}>Theme</button>
           {ACCENTS.map((c) => <button key={c} type="button" aria-label={`Accent ${c}`} aria-pressed={accent === c} onClick={() => shade(c)} style={{ background: c }}
             className={`size-11 rounded-full border-2 ${accent === c ? 'border-txt' : 'border-transparent'}`} />)}
-          <label className="btn-secondary">Any<input type="color" className="size-6 border-0 bg-transparent p-0" value={accent || '#5fbf98'} onChange={(e) => shade(e.target.value)} /></label>
+          <label className="btn-secondary">Any<input type="color" className="size-6 border-0 bg-transparent p-0" value={accent || '#8b7cf6'} onChange={(e) => shade(e.target.value)} /></label>
         </div>
       </div>
       {(Object.keys(OPTIONS) as Option[]).map((o) => (

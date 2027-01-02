@@ -18,7 +18,7 @@ export default defineConfig({
       includeAssets: ['icon.svg', 'apple-touch-icon.png'],
       manifest: {
         name: 'TRUTHLOOP', short_name: 'TRUTHLOOP', description: 'Private Truth or Dare with friends',
-        start_url: '/game', display: 'standalone', background_color: '#241a36', theme_color: '#2b0b57',
+        start_url: '/game', display: 'standalone', background_color: '#0b0b20', theme_color: '#0b0b20',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },

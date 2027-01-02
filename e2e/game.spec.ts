@@ -19,7 +19,7 @@ async function noOverflow(page: Page, label: string) {
     await page.setViewportSize({ width, height: width < 768 ? 740 : 900 });
     // Nothing may stick out sideways, except inside the deliberately scrolling player strip.
     const offenders = await page.evaluate(() => [...document.querySelectorAll('body *')]
-      .filter((el) => !el.closest('.overflow-x-auto, .sr-only, dialog:not([open])'))
+      .filter((el) => !el.closest('.overflow-x-auto, .sr-only, .backdrop, dialog:not([open])'))
       .filter((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && (r.right > innerWidth + 1 || r.left < -1); })
       .slice(0, 3).map((el) => el.outerHTML.slice(0, 120)));
     expect(offenders, `${label} at ${width}px`).toEqual([]);
@@ -195,8 +195,8 @@ test('direct messages show unread, typing and seen', async ({ browser }) => {
   await expect(ann.page.getByRole('log')).toContainText('hi');
   // Themes and custom CSS stay on this device, and unsafe CSS is stripped.
   await ann.page.goto('/settings');
-  await ann.page.getByRole('button', { name: /Mocha/ }).click();
-  await expect(ann.page.locator('html')).toHaveAttribute('data-theme', 'mocha');
+  await ann.page.getByRole('button', { name: /Blossom/ }).click();
+  await expect(ann.page.locator('html')).toHaveAttribute('data-theme', 'blossom');
   await ann.page.getByText('Advanced: custom CSS').click();
   await ann.page.getByLabel('Custom CSS').fill(':root { --color-bg: #123456; } .x { background: url(https://evil.test/a.png); }');
   await ann.page.getByRole('button', { name: 'Apply', exact: true }).click();
@@ -206,7 +206,7 @@ test('direct messages show unread, typing and seen', async ({ browser }) => {
   // Custom CSS must beat the chosen theme.
   await expect(ann.page.locator('body')).toHaveCSS('--color-bg', '#123456');
   await ann.page.reload();
-  await expect(ann.page.locator('html')).toHaveAttribute('data-theme', 'mocha');
+  await expect(ann.page.locator('html')).toHaveAttribute('data-theme', 'blossom');
   await noOverflow(ann.page, 'settings look');
   for (const p of players) await p.context.close();
 });

@@ -1,36 +1,85 @@
-/* Calm built-in themes. Each one only sets variables; :where() lets custom CSS override any of them. */
-:where(html[data-theme='graphite']) {
-  --color-bg: #0f1012; --color-s1: #17181b; --color-s2: #1f2125; --color-s3: #2a2d32; --color-line: #2e3137; --color-line2: #5b606a;
-  --color-txt: #eeeff1; --color-txt2: #c3c6cc; --color-txt3: #8d9199; --color-ink: #121316; --color-cream: #eeeff1;
-  --color-accent: #d9dce2; --color-accent-hover: #e8eaee; --color-accent-text: #dfe2e8; --color-accent-soft: #2a2d33; --color-on-accent: #121316;
-  --color-pink: #9aa0ab; --color-sun: #9aa0ab; --color-amber: #9aa0ab; --color-focus: #dfe2e8;
-  --gold: #9aa0ab; --gold2: #9aa0ab; --gold3: #9aa0ab; --hair: #5b606a; --btn-a: #d9dce2; --btn-b: #d9dce2; --btn-c: #d9dce2; --btn-ink: #121316; --slab-ink: #121316;
-  --truth-a: #d9dce2; --truth-b: #d9dce2; --deep-a: #1f2125; --deep-b: #0f1012; --ivory: #eeeff1;
+/* Six built-in looks. Each sets variables and its own backdrop art; :where() lets custom CSS override any variable. */
+:where(html[data-theme='sky']) {
+  --color-bg: #e8effd; --color-s1: #ffffff; --color-s2: #eef3fd; --color-s3: #dfe8fb; --color-line: #d3ddf5; --color-line2: #93a8d8;
+  --color-txt: #0c1330; --color-txt2: #333d5e; --color-txt3: #596385; --color-ink: #ffffff; --color-cream: #0c1330;
+  --color-accent: #1668e3; --color-accent-hover: #1668e3; --color-accent-text: #1260d6; --color-accent-soft: #dce9ff; --color-on-accent: #ffffff;
+  --color-pink: #0b6a8a; --color-sun: #1260d6; --color-amber: #0b6a8a; --color-focus: #1260d6;
+  --gold: #0b6a8a; --gold2: #0b6a8a; --gold3: #0b6a8a; --hair: #93a8d8; --btn-a: #1456d8; --btn-b: #1877f2; --btn-c: #0ea5e9; --btn-ink: #ffffff;
+  --truth-a: #1668e3; --truth-b: #1668e3; --slab-ink: #ffffff; --glass: #ffffffc4; --edge: #ffffff; --head: #1668e3; --art1: #7fb2ff; --art2: #b7d3ff;
 }
-:where(html[data-theme='midnight']) {
-  --color-bg: #0b1018; --color-s1: #121926; --color-s2: #182132; --color-s3: #222e44; --color-line: #263348; --color-line2: #51668a;
-  --color-txt: #e9eef6; --color-txt2: #b9c4d6; --color-txt3: #8391a8; --color-ink: #08111f; --color-cream: #e9eef6;
-  --color-accent: #7ea6d9; --color-accent-hover: #93b6e2; --color-accent-text: #a6c3ea; --color-accent-soft: #1a2a45; --color-on-accent: #08111f;
-  --color-pink: #b7bfd0; --color-sun: #b7bfd0; --color-amber: #b7bfd0; --color-focus: #a6c3ea;
-  --gold: #b7bfd0; --gold2: #b7bfd0; --gold3: #b7bfd0; --hair: #51668a; --btn-a: #7ea6d9; --btn-b: #7ea6d9; --btn-c: #7ea6d9; --btn-ink: #08111f; --slab-ink: #08111f;
-  --truth-a: #7ea6d9; --truth-b: #7ea6d9; --deep-a: #182132; --deep-b: #0b1018; --ivory: #e9eef6;
+:where(html[data-theme='aurora']) {
+  --color-bg: #06202e; --color-s1: #0c2b3a; --color-s2: #123748; --color-s3: #1a475a; --color-line: #1d4b5c; --color-line2: #4fa9a4;
+  --color-txt: #eefcf9; --color-txt2: #c2e0de; --color-txt3: #8fb4b4; --color-ink: #04201a; --color-cream: #eefcf9;
+  --color-accent: #72e9c4; --color-accent-hover: #72e9c4; --color-accent-text: #86efcf; --color-accent-soft: #0f423f; --color-on-accent: #04201a;
+  --color-pink: #7dc4ff; --color-sun: #86efcf; --color-amber: #7dc4ff; --color-focus: #86efcf;
+  --gold: #7dc4ff; --gold2: #7dc4ff; --gold3: #7dc4ff; --hair: #4fa9a4; --btn-a: #a8f5b8; --btn-b: #72e9c4; --btn-c: #5fded6; --btn-ink: #052019;
+  --truth-a: #72e9c4; --truth-b: #72e9c4; --slab-ink: #04201a; --glass: #0b2f3f99; --edge: #72e9c440; --head: #86efcf; --art1: #2dd4bf; --art2: #38bdf8;
 }
-:where(html[data-theme='mocha']) {
-  --color-bg: #14100e; --color-s1: #1d1714; --color-s2: #261e1a; --color-s3: #332823; --color-line: #382d27; --color-line2: #6d584c;
-  --color-txt: #f0e9e3; --color-txt2: #cbbfb5; --color-txt3: #978a80; --color-ink: #1c100a; --color-cream: #f0e9e3;
-  --color-accent: #d49a7a; --color-accent-hover: #deac90; --color-accent-text: #e5b79d; --color-accent-soft: #3a2820; --color-on-accent: #1c100a;
-  --color-pink: #b9a98c; --color-sun: #b9a98c; --color-amber: #b9a98c; --color-focus: #e5b79d;
-  --gold: #b9a98c; --gold2: #b9a98c; --gold3: #b9a98c; --hair: #6d584c; --btn-a: #d49a7a; --btn-b: #d49a7a; --btn-c: #d49a7a; --btn-ink: #1c100a; --slab-ink: #1c100a;
-  --truth-a: #d49a7a; --truth-b: #d49a7a; --deep-a: #261e1a; --deep-b: #14100e; --ivory: #f0e9e3;
+:where(html[data-theme='mono']) {
+  --color-bg: #ededee; --color-s1: #ffffff; --color-s2: #f1f1f3; --color-s3: #e3e3e6; --color-line: #dadade; --color-line2: #9b9ba2;
+  --color-txt: #101012; --color-txt2: #37373c; --color-txt3: #5f5f66; --color-ink: #ffffff; --color-cream: #101012;
+  --color-accent: #17171a; --color-accent-hover: #17171a; --color-accent-text: #17171a; --color-accent-soft: #e6e6e9; --color-on-accent: #ffffff;
+  --color-pink: #55555c; --color-sun: #17171a; --color-amber: #55555c; --color-focus: #17171a;
+  --gold: #55555c; --gold2: #55555c; --gold3: #55555c; --hair: #9b9ba2; --btn-a: #26262a; --btn-b: #17171a; --btn-c: #0c0c0e; --btn-ink: #ffffff;
+  --truth-a: #17171a; --truth-b: #17171a; --slab-ink: #ffffff; --glass: #ffffffcc; --edge: #00000014; --head: #101012; --art1: #ffffff; --art2: #c9c9cf;
 }
-:where(html[data-theme='paper']) {
-  --color-bg: #f4f4f1; --color-s1: #ffffff; --color-s2: #ecece8; --color-s3: #dfdfd9; --color-line: #dcdcd5; --color-line2: #9a9a90;
-  --color-txt: #1b1d1c; --color-txt2: #474b49; --color-txt3: #656a67; --color-ink: #ffffff; --color-cream: #1b1d1c;
-  --color-accent: #1f6f54; --color-accent-hover: #185c45; --color-accent-text: #1a6049; --color-accent-soft: #dcece5; --color-on-accent: #ffffff;
-  --color-pink: #7a5c1e; --color-sun: #7a5c1e; --color-amber: #7a5c1e; --color-focus: #1a6049;
-  --gold: #7a5c1e; --gold2: #7a5c1e; --gold3: #7a5c1e; --hair: #9a9a90; --btn-a: #1f6f54; --btn-b: #1f6f54; --btn-c: #1f6f54; --btn-ink: #ffffff; --slab-ink: #ffffff;
-  --truth-a: #1f6f54; --truth-b: #1f6f54; --deep-a: #26342f; --deep-b: #141b19; --ivory: #1b1d1c;
+:where(html[data-theme='neon']) {
+  --color-bg: #070a24; --color-s1: #0d1134; --color-s2: #141947; --color-s3: #1e245e; --color-line: #242b6a; --color-line2: #5560d8;
+  --color-txt: #f3f4ff; --color-txt2: #c6c9ee; --color-txt3: #9296c6; --color-ink: #0a0826; --color-cream: #f3f4ff;
+  --color-accent: #7c5cff; --color-accent-hover: #7c5cff; --color-accent-text: #a58cff; --color-accent-soft: #221c66; --color-on-accent: #ffffff;
+  --color-pink: #67d8ff; --color-sun: #a58cff; --color-amber: #67d8ff; --color-focus: #a58cff;
+  --gold: #67d8ff; --gold2: #67d8ff; --gold3: #67d8ff; --hair: #5560d8; --btn-a: #8b46f0; --btn-b: #5b4df5; --btn-c: #0d8bd9; --btn-ink: #ffffff;
+  --truth-a: #a78bfa; --truth-b: #a78bfa; --slab-ink: #0a0826; --glass: #0e1240b3; --edge: #4c7dff99; --head: #8f6bff; --art1: #7c3aed; --art2: #06b6d4;
 }
-html[data-theme='paper'] { color-scheme: light; }
-:where(html[data-theme='paper']) { --color-warn: #7d5a00; --color-danger: #b3362a; --color-info: #245d96; }
-html[data-theme='paper'] .scatter-name { color: #fff; }
+:where(html[data-theme='blossom']) {
+  --color-bg: #fdeee9; --color-s1: #fffaf8; --color-s2: #fdeeee; --color-s3: #f9dfe1; --color-line: #f1d3d5; --color-line2: #d99aa5;
+  --color-txt: #4a2028; --color-txt2: #6d3f48; --color-txt3: #8f616a; --color-ink: #4a1522; --color-cream: #4a2028;
+  --color-accent: #d94f72; --color-accent-hover: #d94f72; --color-accent-text: #b83257; --color-accent-soft: #fbdde3; --color-on-accent: #ffffff;
+  --color-pink: #ffc58a; --color-sun: #b83257; --color-amber: #ffc58a; --color-focus: #b83257;
+  --gold: #ffc58a; --gold2: #ffc58a; --gold3: #ffc58a; --hair: #d99aa5; --btn-a: #ffadbd; --btn-b: #ff9db2; --btn-c: #ff91a8; --btn-ink: #4a1522;
+  --truth-a: #ff9db2; --truth-b: #ff9db2; --slab-ink: #4a1522; --glass: #fffaf8cc; --edge: #f3c9cf; --head: #8a3a48; --art1: #ffb3c2; --art2: #ffd9b8;
+}
+html:is([data-theme='sky'], [data-theme='mono'], [data-theme='blossom']) { color-scheme: light; }
+:where(html:is([data-theme='sky'], [data-theme='mono'], [data-theme='blossom'])) { --color-warn: #7d5a00; --color-danger: #b3362a; --color-info: #245d96; --ivory: #1b1d2a; --deep-a: #26304a; --deep-b: #131a2c; }
+html:is([data-theme='sky'], [data-theme='mono'], [data-theme='blossom']) .scatter-name { color: #fff; }
+html[data-theme='blossom'][data-font='sans'] { --font-display: ui-rounded, 'Arial Rounded MT Bold', var(--font-sans); }
+
+/* ---- Backdrop art, drawn in CSS ---- */
+.backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.backdrop i { position: absolute; display: block; }
+/* Violet and Sky: glossy liquid shapes. */
+:is([data-theme='violet'], [data-theme='sky']) .backdrop i:nth-child(-n+3) { border-radius: 58% 42% 47% 53% / 46% 55% 45% 54%; animation: drift 18s ease-in-out infinite alternate;
+  background: radial-gradient(circle at 30% 25%, #ffffffb0, transparent 22%), radial-gradient(circle at 70% 75%, var(--art2), transparent 45%), linear-gradient(145deg, var(--art1), transparent 75%);
+  box-shadow: inset -14px -18px 36px var(--art1), inset 10px 12px 28px #ffffff55; }
+[data-theme='violet'] .backdrop i:nth-child(-n+3) { opacity: 0.65; }
+.backdrop i:nth-child(1) { width: 260px; height: 300px; right: -110px; top: 40px; }
+.backdrop i:nth-child(2) { width: 170px; height: 230px; left: -105px; top: 36%; animation-delay: -6s !important; }
+.backdrop i:nth-child(3) { width: 300px; height: 190px; right: -90px; bottom: -70px; animation-delay: -11s !important; }
+@keyframes drift { to { translate: 10px -22px; rotate: 14deg; } }
+/* Aurora: light curtains over mountains. */
+[data-theme='aurora'] .backdrop i:nth-child(1), [data-theme='aurora'] .backdrop i:nth-child(2) { width: 90%; height: 62%; top: -8%; right: -20%; rotate: 24deg; filter: blur(22px); animation: drift 14s ease-in-out infinite alternate;
+  background: repeating-linear-gradient(90deg, transparent 0 22px, color-mix(in srgb, var(--art1) 55%, transparent) 40px, transparent 66px); -webkit-mask: linear-gradient(#0000, #000 40%, #0000); mask: linear-gradient(#0000, #000 40%, #0000); }
+[data-theme='aurora'] .backdrop i:nth-child(2) { right: 20%; top: -18%; opacity: 0.45; }
+[data-theme='aurora'] .backdrop i:nth-child(3) { inset: auto 0 0 0; width: 100%; height: 38%; background: linear-gradient(#17506699, #06202e);
+  clip-path: polygon(0 62%, 12% 38%, 21% 52%, 34% 18%, 46% 50%, 58% 33%, 70% 55%, 83% 12%, 92% 36%, 100% 28%, 100% 100%, 0 100%); }
+/* Mono: soft folds of paper. */
+[data-theme='mono'] .backdrop i:nth-child(-n+3) { width: 180%; height: 55%; left: -40%; border-radius: 45%; background: linear-gradient(170deg, var(--art1), #ffffff00 60%); box-shadow: 0 -18px 40px #0000000d; }
+[data-theme='mono'] .backdrop i:nth-child(1) { top: 18%; rotate: -18deg; } [data-theme='mono'] .backdrop i:nth-child(2) { top: 52%; rotate: 14deg; } [data-theme='mono'] .backdrop i:nth-child(3) { top: 78%; rotate: -8deg; }
+/* Neon: a blue grid and two lamps. */
+[data-theme='neon'] .backdrop i:nth-child(1) { inset: 0; background: linear-gradient(#4c7dff1f 1px, transparent 1px) 0 0 / 100% 44px, linear-gradient(90deg, #4c7dff1f 1px, transparent 1px) 0 0 / 44px 100%; -webkit-mask: linear-gradient(#0000 30%, #000); mask: linear-gradient(#0000 30%, #000); }
+[data-theme='neon'] .backdrop i:nth-child(2), [data-theme='neon'] .backdrop i:nth-child(3) { width: 420px; height: 420px; right: -220px; top: -140px; background: radial-gradient(closest-side, color-mix(in srgb, var(--art1) 60%, transparent), transparent); }
+[data-theme='neon'] .backdrop i:nth-child(3) { right: auto; left: -240px; top: auto; bottom: -160px; background: radial-gradient(closest-side, color-mix(in srgb, var(--art2) 45%, transparent), transparent); }
+/* Blossom: pastel bubbles and sparkles. */
+[data-theme='blossom'] .backdrop i:nth-child(-n+3) { border-radius: 50%; opacity: 0.55; background: var(--art1); }
+[data-theme='blossom'] .backdrop i:nth-child(2) { background: var(--art2); }
+[data-theme='blossom'] .backdrop i:nth-child(n+4) { width: 18px; height: 18px; background: #ffbd59; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); animation: bob 3.4s ease-in-out infinite; }
+[data-theme='blossom'] .backdrop i:nth-child(4) { right: 34px; top: 110px; } [data-theme='blossom'] .backdrop i:nth-child(5) { right: 14px; top: 250px; scale: 0.7; }
+
+/* Per-theme ornament on the first card of the home screen. */
+.deco { display: none; position: absolute; pointer-events: none; }
+[data-theme='aurora'] .deco-ring { display: block; left: 50%; top: -46px; translate: -50% 0; width: 190px; }
+[data-theme='neon'] .deco-cube { display: block; right: -6px; top: -34px; width: 92px; animation: bob 5s ease-in-out infinite; }
+[data-theme='blossom'] .deco-pad { display: block; right: -14px; top: -40px; width: 112px; rotate: 14deg; animation: bob 4s ease-in-out infinite; }
+[data-theme='aurora'] .hero-card { margin-top: 28px; padding-top: 44px; }
+:is([data-theme='neon'], [data-theme='blossom']) .hero-card h2 { padding-right: 56px; }
+[data-theme='neon'] .card { box-shadow: 0 0 22px -6px var(--art1), inset 0 0 24px -14px var(--art2); }
